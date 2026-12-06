@@ -1,0 +1,179 @@
+{
+  "generatedAt": "2026-12-06 10:27:16",
+  "today": "2026-12-06",
+  "todayTimeline": [
+    {
+      "id": "2026-12-06-起床后去买鸡鸭爪",
+      "date": "2026-12-06",
+      "displayTime": "上午",
+      "startHour": 8.0,
+      "endHour": 11.5,
+      "title": "起床后去买鸡鸭爪",
+      "location": "",
+      "note": "老板 2026-12-06 01:16 交代：睡醒起来后记得去买鸡鸭爪（赶 13:41 G8446 返河源前买好）",
+      "status": "scheduled"
+    },
+    {
+      "id": "2026-12-06-光Star GameJa",
+      "date": "2026-12-06",
+      "displayTime": "全天",
+      "startHour": 9.0,
+      "endHour": 21.0,
+      "title": "光Star GameJam（LSGJ）开赛（12.6-12.13）",
+      "location": "线上开发 / 广师大东校区（闭幕试玩）",
+      "note": "报名已通过；可用AI与合法素材，详情档案见 docs/gamejam-2026-12.md",
+      "status": "scheduled"
+    },
+    {
+      "id": "2026-12-06-rem-11:30",
+      "date": "2026-12-06",
+      "displayTime": "11:30",
+      "startHour": 11.5,
+      "endHour": 12.0,
+      "title": "买鸡鸭爪 & 出发去广州东站",
+      "location": "广州东站 第4候车室检票口（近西进站口）｜07车厢05A号（靠窗）",
+      "note": "高铁 G8446 节点提醒",
+      "status": "scheduled"
+    },
+    {
+      "id": "2026-12-06-rem-12:50",
+      "date": "2026-12-06",
+      "displayTime": "12:50",
+      "startHour": 12.833333333333334,
+      "endHour": 13.333333333333334,
+      "title": "进站候车（第4候车室）",
+      "location": "广州东站 第4候车室检票口（近西进站口）｜07车厢05A号（靠窗）",
+      "note": "高铁 G8446 节点提醒",
+      "status": "scheduled"
+    },
+    {
+      "id": "2026-12-06-高铁返河源 G8446（",
+      "date": "2026-12-06",
+      "displayTime": "13:41-14:54",
+      "startHour": 13.683333333333334,
+      "endHour": 14.9,
+      "title": "高铁返河源 G8446（广州东 → 河源东）",
+      "location": "广州东站 第4候车室检票口（近西进站口）｜07车厢05A号（靠窗）",
+      "note": "二等座 ¥120，请持身份证原件进站乘车（2026-12-03 00:08 智行火车票截图入档）",
+      "status": "scheduled"
+    }
+  ],
+  "upcomingEvents": [
+    {
+      "date": "2026-12-05",
+      "endDate": "2026-12-13",
+      "time": "all_day",
+      "title": "看牙 & 核查GameJam开幕/提交/闭幕详情并抄送指北星",
+      "location": "",
+      "status": "done",
+      "note": "核查 https://gamejam.superun.yun/events/1f64cab4-6472-4e28-86eb-b14bfc2af6f5 并将12-06开幕/主题公布/截稿/12-13闭幕试玩时间地点同步老板及大学指北星总控(9f8f3a94)"
+    },
+    {
+      "date": "2026-12-05",
+      "endDate": "2026-12-05",
+      "time": "deadline",
+      "title": "英语作业提交截止",
+      "location": "",
+      "status": "done",
+      "note": "老板 2026-12-02 23:47 交代：12 月 5 日英语作业提交截止"
+    },
+    {
+      "date": "2026-12-06",
+      "endDate": "2026-12-13",
+      "time": "all_day",
+      "title": "光Star GameJam（LSGJ）开赛（12.6-12.13）",
+      "location": "线上开发 / 广师大东校区（闭幕试玩）",
+      "status": "scheduled",
+      "note": "报名已通过；可用AI与合法素材，详情档案见 docs/gamejam-2026-12.md"
+    },
+    {
+      "date": "2026-12-06",
+      "endDate": "2026-12-06",
+      "time": "13:41-14:54",
+      "title": "高铁返河源 G8446（广州东 → 河源东）",
+      "location": "广州东站 第4候车室检票口（近西进站口）｜07车厢05A号（靠窗）",
+      "status": "scheduled",
+      "note": "二等座 ¥120，请持身份证原件进站乘车（2026-12-03 00:08 智行火车票截图入档）"
+    },
+    {
+      "date": "2026-12-07",
+      "endDate": "2026-12-07",
+      "time": "18:40",
+      "title": "大心课（心理课）前打印并携带论文纸质版",
+      "location": "",
+      "status": "scheduled",
+      "note": "老板 2026-12-04 12:52 交代：周一（12-07）晚上大心课（心理课）18:40 开始，18:20 从宿舍出门，需在课前打印论文纸质版"
+    },
+    {
+      "date": "2026-12-15",
+      "endDate": "2026-12-15",
+      "time": "all_day",
+      "title": "报销",
+      "location": "",
+      "status": "scheduled",
+      "note": ""
+    },
+    {
+      "date": "2026-12-16",
+      "endDate": "2026-12-16",
+      "time": "all_day",
+      "title": "军事理论",
+      "location": "",
+      "status": "scheduled",
+      "note": ""
+    },
+    {
+      "date": "2026-12-06",
+      "endDate": "2026-12-06",
+      "time": "morning",
+      "title": "起床后去买鸡鸭爪",
+      "location": "",
+      "status": "scheduled",
+      "note": "老板 2026-12-06 01:16 交代：睡醒起来后记得去买鸡鸭爪（赶 13:41 G8446 返河源前买好）"
+    }
+  ],
+  "defaultTodos": [
+    {
+      "id": "cal-2026-12-06-光Star Game",
+      "title": "[12-06] 光Star GameJam（LSGJ）开赛（12.6-12.13）",
+      "priority": "high",
+      "done": false,
+      "source": "calendar"
+    },
+    {
+      "id": "cal-2026-12-06-高铁返河源 G844",
+      "title": "[12-06] 高铁返河源 G8446（广州东 → 河源东）",
+      "priority": "high",
+      "done": false,
+      "source": "calendar"
+    },
+    {
+      "id": "cal-2026-12-07-大心课（心理课）前打",
+      "title": "[12-07] 大心课（心理课）前打印并携带论文纸质版",
+      "priority": "medium",
+      "done": false,
+      "source": "calendar"
+    },
+    {
+      "id": "cal-2026-12-15-报销",
+      "title": "[12-15] 报销",
+      "priority": "medium",
+      "done": false,
+      "source": "calendar"
+    },
+    {
+      "id": "cal-2026-12-16-军事理论",
+      "title": "[12-16] 军事理论",
+      "priority": "medium",
+      "done": false,
+      "source": "calendar"
+    },
+    {
+      "id": "cal-2026-12-06-起床后去买鸡鸭爪",
+      "title": "[12-06] 起床后去买鸡鸭爪",
+      "priority": "high",
+      "done": false,
+      "source": "calendar"
+    }
+  ]
+}
