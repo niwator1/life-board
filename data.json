@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-06 10:27:16",
+  "generatedAt": "2026-12-06 10:37:44",
   "today": "2026-12-06",
   "todayTimeline": [
     {
@@ -11,6 +11,17 @@
       "title": "起床后去买鸡鸭爪",
       "location": "",
       "note": "老板 2026-12-06 01:16 交代：睡醒起来后记得去买鸡鸭爪（赶 13:41 G8446 返河源前买好）",
+      "status": "scheduled"
+    },
+    {
+      "id": "daily-早起皮肤状态打卡",
+      "date": "daily",
+      "displayTime": "每日 08:30",
+      "startHour": 8.5,
+      "endHour": 9.0,
+      "title": "[每日固定] 早起皮肤状态打卡",
+      "location": "",
+      "note": "老板 2026-11-27 22:15 要求：早上起床大概 7-9 点，提醒发早起皮肤状态对比晚间护肤变化",
       "status": "scheduled"
     },
     {
@@ -56,12 +67,41 @@
       "location": "广州东站 第4候车室检票口（近西进站口）｜07车厢05A号（靠窗）",
       "note": "二等座 ¥120，请持身份证原件进站乘车（2026-12-03 00:08 智行火车票截图入档）",
       "status": "scheduled"
+    },
+    {
+      "id": "daily-校园走",
+      "date": "daily",
+      "displayTime": "每日 20:30 (22:00截止)",
+      "startHour": 20.5,
+      "endHour": 22.0,
+      "title": "[每日固定] 校园走",
+      "location": "",
+      "note": "日历显示每天都有；老板习惯晚上去，22:00 后不能打卡，定每晚 20:30 提醒",
+      "status": "scheduled"
     }
   ],
   "upcomingEvents": [
     {
+      "date": "daily",
+      "endDate": "2026-12-06",
+      "time": "08:30",
+      "title": "[每日] 早起皮肤状态打卡",
+      "location": "",
+      "status": "scheduled",
+      "note": "老板 2026-11-27 22:15 要求：早上起床大概 7-9 点，提醒发早起皮肤状态对比晚间护肤变化"
+    },
+    {
+      "date": "daily",
+      "endDate": "2026-12-06",
+      "time": "20:30",
+      "title": "[每日] 校园走",
+      "location": "",
+      "status": "scheduled",
+      "note": "日历显示每天都有；老板习惯晚上去，22:00 后不能打卡，定每晚 20:30 提醒"
+    },
+    {
       "date": "2026-12-05",
-      "endDate": "2026-12-13",
+      "endDate": "2026-12-05",
       "time": "all_day",
       "title": "看牙 & 核查GameJam开幕/提交/闭幕详情并抄送指北星",
       "location": "",
@@ -130,9 +170,32 @@
       "location": "",
       "status": "scheduled",
       "note": "老板 2026-12-06 01:16 交代：睡醒起来后记得去买鸡鸭爪（赶 13:41 G8446 返河源前买好）"
+    },
+    {
+      "date": "2026-12-13",
+      "endDate": "2026-12-13",
+      "time": "all_day",
+      "title": "光Star GameJam（LSGJ）闭幕式线下试玩路演",
+      "location": "广师大东校区",
+      "status": "scheduled",
+      "note": "队伍 #011「门外汉」（Godot 4 主程序）；上午试玩环节可继续打磨，现场提供电源用于试玩路演"
     }
   ],
   "defaultTodos": [
+    {
+      "id": "daily-早起皮肤状态打卡",
+      "title": "[每日 08:30] 早起皮肤状态打卡",
+      "priority": "medium",
+      "done": false,
+      "source": "recurring"
+    },
+    {
+      "id": "daily-校园走",
+      "title": "[每日 20:30] 校园走",
+      "priority": "high",
+      "done": false,
+      "source": "recurring"
+    },
     {
       "id": "cal-2026-12-06-光Star Game",
       "title": "[12-06] 光Star GameJam（LSGJ）开赛（12.6-12.13）",
@@ -174,6 +237,27 @@
       "priority": "high",
       "done": false,
       "source": "calendar"
+    },
+    {
+      "id": "cal-2026-12-13-光Star Game",
+      "title": "[12-13] 光Star GameJam（LSGJ）闭幕式线下试玩路演",
+      "priority": "medium",
+      "done": false,
+      "source": "calendar"
+    },
+    {
+      "id": "gamejam-team-011",
+      "title": "[GameJam] #011 队伍「门外汉」Godot 4 主程序开发与开幕主题盯盘",
+      "priority": "medium",
+      "done": false,
+      "source": "gamejam"
+    },
+    {
+      "id": "bm-4",
+      "title": "[待读收藏] 小互 @xiaohu · 12月4日",
+      "priority": "low",
+      "done": false,
+      "source": "bookmarks"
     }
   ]
 }
