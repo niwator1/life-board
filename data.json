@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-08 12:00:55",
+  "generatedAt": "2026-12-08 12:10:25",
   "today": "2026-12-08",
   "todayTimeline": [
     {
@@ -201,6 +201,15 @@
     {
       "date": "2026-12-11",
       "endDate": "2026-12-11",
+      "time": "09:00",
+      "title": "Claude Pro 免费重置卡（Full reset）今日过期前使用",
+      "location": "",
+      "status": "scheduled",
+      "note": "老板 2026-12-08 12:09 截图交代：Full reset 将于 Dec 11 过期，周四晚上按当前速度会跑完周额度，务必在 12-11 过期前把剩余周额度用完并点击 Reset for free 拉满冲刺 GameJam"
+    },
+    {
+      "date": "2026-12-11",
+      "endDate": "2026-12-11",
       "time": "13:50-17:10",
       "title": "剧作基础训练（5-8节）",
       "location": "唯实202",
@@ -327,6 +336,13 @@
     {
       "id": "cal-2026-12-10-艺术概论（9-10节",
       "title": "[12-10] 艺术概论（9-10节）",
+      "priority": "medium",
+      "done": false,
+      "source": "calendar"
+    },
+    {
+      "id": "cal-2026-12-11-Claude Pro",
+      "title": "[12-11] Claude Pro 免费重置卡（Full reset）今日过期前使用",
       "priority": "medium",
       "done": false,
       "source": "calendar"
