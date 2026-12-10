@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-10 00:44:15",
+  "generatedAt": "2026-12-10 13:09:25",
   "today": "2026-12-10",
   "todayTimeline": [
     {
@@ -233,13 +233,31 @@
       "location": "广东技术师范大学厚德楼（营业 07:00-20:00）",
       "status": "scheduled",
       "note": "顺丰[已脱敏]，联系电话 13435301724；快递点 07:00-20:00 营业，12-09 思政 21:00 下课已过营业时间，周四上午无课顺延至 10:30 取件"
+    },
+    {
+      "date": "2026-12-19",
+      "endDate": "2026-12-19",
+      "time": "14:00",
+      "title": "平时作业①：备选古诗+故事骨架，一口气写完梗概与正文（禁AI）",
+      "location": "",
+      "status": "scheduled",
+      "note": "现实排期：集中整块时间，助理提供易改分镜的古诗备选与梗概路子，老板亲手完成故事梗概与原创正文（防AI检测）"
+    },
+    {
+      "date": "2026-12-25",
+      "endDate": "2026-12-25",
+      "time": "14:00",
+      "title": "平时作业②：分镜头脚本表格填完对齐格式并提交（第17周前）",
+      "location": "",
+      "status": "scheduled",
+      "note": "按 homework/空白-分镜头稿本.docx 模板（场景、片名、镜号/景别/运动/角度/画面内容/对白/音乐/音响/长度秒数）对齐格式，第17周前一次提交"
     }
   ],
   "defaultTodos": [
     {
       "id": "daily-早起皮肤状态打卡",
       "title": "[每日 08:30] 早起皮肤状态打卡",
-      "priority": "high",
+      "priority": "medium",
       "done": false,
       "source": "recurring"
     },
@@ -324,6 +342,20 @@
       "id": "cal-2026-12-10-去厚德楼取顺丰快递（",
       "title": "[12-10] 去厚德楼取顺丰快递（取件码 SF9-4-3008）",
       "priority": "high",
+      "done": false,
+      "source": "calendar"
+    },
+    {
+      "id": "cal-2026-12-19-平时作业①：备选古诗",
+      "title": "[12-19] 平时作业①：备选古诗+故事骨架，一口气写完梗概与正文（禁AI）",
+      "priority": "medium",
+      "done": false,
+      "source": "calendar"
+    },
+    {
+      "id": "cal-2026-12-25-平时作业②：分镜头脚",
+      "title": "[12-25] 平时作业②：分镜头脚本表格填完对齐格式并提交（第17周前）",
+      "priority": "medium",
       "done": false,
       "source": "calendar"
     },
