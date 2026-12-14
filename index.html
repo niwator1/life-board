@@ -3,26 +3,27 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <title>生活助理 · 日程看板</title>
+  <title>生活助理 · 行动看板</title>
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
   <style>
     :root {
-      --bg: var(--tg-theme-bg-color, #0f172a);
-      --bg-sec: var(--tg-theme-secondary-bg-color, #1e293b);
+      --bg: var(--tg-theme-bg-color, #0b1120);
+      --bg-sec: var(--tg-theme-secondary-bg-color, #162033);
       --text: var(--tg-theme-text-color, #f8fafc);
       --hint: var(--tg-theme-hint-color, #94a3b8);
       --accent: var(--tg-theme-button-color, #3b82f6);
       --accent-text: var(--tg-theme-button-text-color, #ffffff);
-      --border: rgba(148, 163, 184, 0.18);
-      --card: rgba(30, 41, 59, 0.72);
+      --border: rgba(148, 163, 184, 0.16);
+      --card: rgba(22, 32, 51, 0.88);
       --green: #10b981;
       --amber: #f59e0b;
       --red: #ef4444;
-      --purple: #8b5cf6;
+      --purple: #a855f7;
+      --blue: #3b82f6;
     }
 
     html[data-theme="light"] {
-      --bg: var(--tg-theme-bg-color, #f8fafc);
+      --bg: var(--tg-theme-bg-color, #f1f5f9);
       --bg-sec: var(--tg-theme-secondary-bg-color, #ffffff);
       --text: var(--tg-theme-text-color, #0f172a);
       --hint: var(--tg-theme-hint-color, #64748b);
@@ -30,38 +31,35 @@
       --card: #ffffff;
     }
 
-    * {
-      box-sizing: border-box;
-      -webkit-tap-highlight-color: transparent;
-    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
 
     body {
       margin: 0;
-      padding: 0;
+      padding: 0 0 calc(28px + env(safe-area-inset-bottom));
       background: var(--bg);
       color: var(--text);
       font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang SC", "Helvetica Neue", sans-serif;
       font-size: 14px;
       line-height: 1.45;
       min-height: 100vh;
-      padding-bottom: calc(24px + env(safe-area-inset-bottom));
     }
 
     .app-header {
       position: sticky;
       top: 0;
-      z-index: 30;
+      z-index: 40;
       background: var(--bg);
       border-bottom: 1px solid var(--border);
       padding: 12px 14px 10px;
-      backdrop-filter: blur(12px);
+      backdrop-filter: blur(14px);
     }
 
     .header-top {
       display: flex;
-      align-items: center;
+      align-items: baseline;
       justify-content: space-between;
       margin-bottom: 10px;
+      gap: 8px;
     }
 
     .header-title {
@@ -70,16 +68,16 @@
       letter-spacing: -0.01em;
     }
 
-    .header-date {
-      font-size: 12px;
+    .header-meta {
+      font-size: 11px;
       color: var(--hint);
-      font-weight: 500;
+      font-variant-numeric: tabular-nums;
     }
 
     .tabs {
       display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 6px;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 5px;
       background: var(--bg-sec);
       padding: 4px;
       border-radius: 12px;
@@ -90,9 +88,9 @@
       border: none;
       background: transparent;
       color: var(--hint);
-      font-size: 13px;
+      font-size: 12px;
       font-weight: 600;
-      padding: 7px 6px;
+      padding: 7px 4px;
       border-radius: 9px;
       cursor: pointer;
       transition: all 0.15s ease;
@@ -101,118 +99,184 @@
     .tab-btn.active {
       background: var(--accent);
       color: var(--accent-text);
-      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.16);
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.18);
     }
 
     .container {
       padding: 12px 14px;
-      max-width: 680px;
+      max-width: 720px;
       margin: 0 auto;
     }
 
-    .view {
-      display: none;
-    }
+    .view { display: none; }
+    .view.active { display: block; }
 
-    .view.active {
-      display: block;
-    }
-
-    .hero-card {
-      background: linear-gradient(135deg, rgba(59, 130, 246, 0.16), rgba(139, 92, 246, 0.12));
-      border: 1px solid rgba(59, 130, 246, 0.3);
+    /* Urgent Box */
+    .urgent-box {
+      background: linear-gradient(135deg, rgba(239, 68, 68, 0.14), rgba(245, 158, 11, 0.1));
+      border: 1px solid rgba(239, 68, 68, 0.35);
       border-radius: 14px;
-      padding: 12px 14px;
+      padding: 12px 13px;
       margin-bottom: 14px;
     }
 
-    .hero-label {
-      font-size: 11px;
-      font-weight: 600;
-      color: var(--accent);
-      text-transform: uppercase;
-      letter-spacing: 0.04em;
-      margin-bottom: 4px;
+    .urgent-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
     }
 
-    .hero-main {
-      font-size: 15px;
-      font-weight: 700;
-      margin-bottom: 3px;
-    }
-
-    .hero-sub {
+    .urgent-label {
       font-size: 12px;
+      font-weight: 700;
+      color: var(--red);
+      letter-spacing: 0.02em;
+    }
+
+    .urgent-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 9px;
+      padding: 7px 0;
+      border-top: 1px solid rgba(239, 68, 68, 0.16);
+    }
+    .urgent-item:first-of-type { border-top: none; padding-top: 2px; }
+
+    /* Day switcher pills */
+    .day-pills {
+      display: flex;
+      gap: 7px;
+      overflow-x: auto;
+      padding-bottom: 6px;
+      margin-bottom: 10px;
+      scrollbar-width: none;
+    }
+    .day-pills::-webkit-scrollbar { display: none; }
+
+    .day-pill {
+      flex: 0 0 auto;
+      border: 1px solid var(--border);
+      background: var(--bg-sec);
       color: var(--hint);
+      border-radius: 11px;
+      padding: 7px 12px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      min-width: 76px;
+    }
+
+    .day-pill.active {
+      background: var(--accent);
+      color: var(--accent-text);
+      border-color: var(--accent);
+    }
+
+    .day-pill .sub {
+      font-size: 10px;
+      opacity: 0.85;
+      margin-top: 1px;
     }
 
     .section-title {
       font-size: 12px;
       font-weight: 700;
       color: var(--hint);
-      margin: 14px 0 8px;
+      margin: 12px 0 8px;
       display: flex;
       justify-content: space-between;
       align-items: center;
     }
 
-    /* Timeline */
+    /* Timeline cards */
     .timeline {
       position: relative;
-      padding-left: 18px;
+      padding-left: 16px;
     }
 
     .timeline::before {
       content: "";
       position: absolute;
-      left: 5px;
-      top: 6px;
-      bottom: 6px;
+      left: 4px;
+      top: 8px;
+      bottom: 8px;
       width: 2px;
       background: var(--border);
-      border-radius: 2px;
     }
 
-    .tl-item {
+    .tl-card {
       position: relative;
       background: var(--card);
       border: 1px solid var(--border);
+      border-left-width: 3px;
       border-radius: 12px;
       padding: 10px 12px;
       margin-bottom: 10px;
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
     }
 
-    .tl-item::before {
+    .tl-card.kind-class { border-left-color: var(--blue); }
+    .tl-card.kind-deadline { border-left-color: var(--red); }
+    .tl-card.kind-action { border-left-color: var(--purple); }
+    .tl-card.kind-todo { border-left-color: var(--green); }
+
+    .tl-card::before {
       content: "";
       position: absolute;
       left: -17px;
-      top: 15px;
-      width: 10px;
-      height: 10px;
+      top: 16px;
+      width: 9px;
+      height: 9px;
       border-radius: 50%;
       background: var(--accent);
       border: 2px solid var(--bg);
     }
+    .tl-card.kind-class::before { background: var(--blue); }
+    .tl-card.kind-deadline::before { background: var(--red); }
+    .tl-card.kind-action::before { background: var(--purple); }
+    .tl-card.kind-todo::before { background: var(--green); }
 
-    .tl-item.done::before {
+    .tl-card.is-done {
+      opacity: 0.48;
+    }
+    .tl-card.is-done .tl-title { text-decoration: line-through; }
+
+    .chk {
+      width: 19px;
+      height: 19px;
+      border-radius: 6px;
+      border: 2px solid var(--hint);
+      background: transparent;
+      flex: 0 0 19px;
+      margin-top: 2px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      color: #fff;
+      font-size: 12px;
+      font-weight: 700;
+    }
+    .chk.checked {
       background: var(--green);
+      border-color: var(--green);
     }
 
-    .tl-item.now {
-      border-color: var(--amber);
-    }
-
-    .tl-item.now::before {
-      background: var(--amber);
-      box-shadow: 0 0 0 3px rgba(245, 158, 11, 0.25);
-    }
+    .tl-body { flex: 1; min-width: 0; }
 
     .tl-head {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 8px;
-      margin-bottom: 4px;
+      gap: 6px;
+      margin-bottom: 3px;
+      flex-wrap: wrap;
     }
 
     .tl-time {
@@ -223,45 +287,122 @@
     }
 
     .badge {
-      font-size: 11px;
-      font-weight: 600;
+      font-size: 10px;
+      font-weight: 700;
       padding: 2px 7px;
       border-radius: 999px;
       background: rgba(148, 163, 184, 0.16);
       color: var(--hint);
     }
-
-    .badge.now {
-      background: rgba(245, 158, 11, 0.18);
-      color: var(--amber);
-    }
-
-    .badge.done {
-      background: rgba(16, 185, 129, 0.18);
-      color: var(--green);
-    }
-
-    .badge.upcoming {
-      background: rgba(59, 130, 246, 0.18);
-      color: var(--accent);
-    }
+    .badge.p0 { background: rgba(239, 68, 68, 0.18); color: var(--red); }
+    .badge.p1 { background: rgba(245, 158, 11, 0.18); color: var(--amber); }
+    .badge.p2 { background: rgba(148, 163, 184, 0.18); color: var(--hint); }
+    .badge.class { background: rgba(59, 130, 246, 0.18); color: var(--blue); }
+    .badge.action { background: rgba(168, 85, 247, 0.18); color: var(--purple); }
+    .badge.todo { background: rgba(16, 185, 129, 0.18); color: var(--green); }
 
     .tl-title {
       font-size: 14px;
       font-weight: 600;
-      margin-bottom: 2px;
+      margin-bottom: 3px;
+      word-break: break-word;
     }
 
     .tl-meta {
       font-size: 12px;
       color: var(--hint);
+      word-break: break-word;
     }
 
-    /* Todos */
+    /* Big Projects */
+    .proj-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 13px;
+      margin-bottom: 12px;
+    }
+
+    .proj-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 8px;
+      margin-bottom: 6px;
+    }
+
+    .proj-title {
+      font-size: 15px;
+      font-weight: 700;
+    }
+
+    .proj-summary {
+      font-size: 12px;
+      color: var(--hint);
+      margin-bottom: 10px;
+    }
+
+    .progress-bar {
+      height: 6px;
+      background: rgba(148, 163, 184, 0.18);
+      border-radius: 999px;
+      overflow: hidden;
+      margin-bottom: 10px;
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--accent), var(--green));
+      border-radius: 999px;
+      transition: width 0.2s ease;
+    }
+
+    .step-row {
+      display: flex;
+      align-items: flex-start;
+      gap: 9px;
+      padding: 7px 0;
+      border-top: 1px solid var(--border);
+    }
+
+    .step-row.is-done { opacity: 0.48; }
+    .step-row.is-done .step-title { text-decoration: line-through; }
+
+    .step-title { font-size: 13px; font-weight: 500; }
+    .step-date { font-size: 11px; color: var(--accent); font-weight: 600; margin-top: 2px; }
+
+    /* Filters & Todos */
+    .filter-pills {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      padding-bottom: 6px;
+      margin-bottom: 10px;
+      scrollbar-width: none;
+    }
+    .filter-pills::-webkit-scrollbar { display: none; }
+
+    .f-pill {
+      flex: 0 0 auto;
+      border: 1px solid var(--border);
+      background: var(--bg-sec);
+      color: var(--hint);
+      border-radius: 999px;
+      padding: 5px 11px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .f-pill.active {
+      background: var(--accent);
+      color: var(--accent-text);
+      border-color: var(--accent);
+    }
+
     .todo-add {
       display: flex;
       gap: 6px;
-      margin-bottom: 10px;
+      margin-bottom: 12px;
     }
 
     .todo-input {
@@ -276,19 +417,6 @@
       outline: none;
     }
 
-    .todo-input:focus {
-      border-color: var(--accent);
-    }
-
-    .todo-select {
-      background: var(--bg-sec);
-      border: 1px solid var(--border);
-      color: var(--text);
-      border-radius: 10px;
-      padding: 0 8px;
-      font-size: 13px;
-    }
-
     .btn-primary {
       background: var(--accent);
       color: var(--accent-text);
@@ -298,727 +426,507 @@
       font-size: 13px;
       font-weight: 600;
       cursor: pointer;
-      white-space: nowrap;
     }
 
-    .filter-row {
-      display: flex;
-      gap: 6px;
-      overflow-x: auto;
-      padding-bottom: 6px;
-      margin-bottom: 8px;
-    }
-
-    .pill {
-      border: 1px solid var(--border);
-      background: var(--bg-sec);
-      color: var(--hint);
-      border-radius: 999px;
-      padding: 4px 10px;
-      font-size: 12px;
-      font-weight: 600;
-      cursor: pointer;
-      white-space: nowrap;
-    }
-
-    .pill.active {
-      background: var(--accent);
-      color: var(--accent-text);
-      border-color: var(--accent);
-    }
-
-    .todo-list {
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-    }
-
-    .todo-item {
-      display: flex;
-      align-items: center;
-      gap: 10px;
+    .todo-card {
       background: var(--card);
       border: 1px solid var(--border);
       border-radius: 12px;
-      padding: 10px 11px;
-    }
-
-    .todo-check {
-      width: 20px;
-      height: 20px;
-      border-radius: 6px;
-      border: 2px solid var(--accent);
+      padding: 10px 12px;
+      margin-bottom: 8px;
       display: flex;
-      align-items: center;
-      justify-content: center;
-      cursor: pointer;
-      flex-shrink: 0;
-      font-size: 12px;
-      color: #fff;
+      align-items: flex-start;
+      gap: 10px;
     }
+    .todo-card.is-done { opacity: 0.45; }
+    .todo-card.is-done .tl-title { text-decoration: line-through; }
 
-    .todo-item.done .todo-check {
-      background: var(--green);
-      border-color: var(--green);
-    }
-
-    .todo-text {
-      flex: 1;
-      min-width: 0;
-      font-size: 14px;
-      word-break: break-word;
-    }
-
-    .todo-item.done .todo-text {
-      text-decoration: line-through;
-      color: var(--hint);
-    }
-
-    .prio-dot {
-      width: 8px;
-      height: 8px;
-      border-radius: 50%;
-      flex-shrink: 0;
-    }
-
-    .prio-high { background: var(--red); }
-    .prio-medium { background: var(--amber); }
-    .prio-low { background: var(--green); }
-
-    .todo-del {
-      border: none;
-      background: transparent;
-      color: var(--hint);
-      font-size: 16px;
-      padding: 2px 6px;
-      cursor: pointer;
-    }
-
-    .sync-bar {
-      margin-top: 12px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 8px;
-      font-size: 12px;
-      color: var(--hint);
-    }
-
-    .btn-ghost {
-      background: var(--bg-sec);
-      border: 1px solid var(--border);
-      color: var(--text);
-      border-radius: 8px;
-      padding: 6px 10px;
-      font-size: 12px;
-      font-weight: 600;
-      cursor: pointer;
-    }
-
-    /* Gantt */
-    .gantt-controls {
+    /* Calendar */
+    .cal-head {
       display: flex;
       justify-content: space-between;
       align-items: center;
       margin-bottom: 10px;
-      gap: 8px;
     }
-
-    .gantt-wrap {
+    .cal-nav {
+      border: 1px solid var(--border);
+      background: var(--bg-sec);
+      color: var(--text);
+      border-radius: 8px;
+      padding: 5px 12px;
+      font-size: 13px;
+      cursor: pointer;
+    }
+    .cal-grid {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 4px;
+      margin-bottom: 14px;
+    }
+    .cal-dow {
+      text-align: center;
+      font-size: 11px;
+      color: var(--hint);
+      padding-bottom: 4px;
+    }
+    .cal-cell {
       background: var(--card);
       border: 1px solid var(--border);
-      border-radius: 12px;
-      overflow-x: auto;
-      -webkit-overflow-scrolling: touch;
-      position: relative;
-    }
-
-    .gantt-canvas {
-      position: relative;
-      min-width: 660px;
-      padding-bottom: 10px;
-    }
-
-    .gantt-header {
-      display: flex;
-      border-bottom: 1px solid var(--border);
-      background: var(--bg-sec);
-      position: sticky;
-      top: 0;
-      z-index: 5;
-    }
-
-    .gantt-label-col {
-      width: 132px;
-      min-width: 132px;
-      padding: 8px 10px;
-      font-size: 11px;
-      font-weight: 700;
-      color: var(--hint);
-      border-right: 1px solid var(--border);
-      position: sticky;
-      left: 0;
-      background: var(--bg-sec);
-      z-index: 6;
-    }
-
-    .gantt-grid-header {
-      flex: 1;
-      display: flex;
-      position: relative;
-    }
-
-    .gantt-tick {
-      flex: 1;
+      border-radius: 9px;
+      min-height: 46px;
+      padding: 5px 4px;
       text-align: center;
-      font-size: 10px;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .cal-cell.empty { background: transparent; border-color: transparent; cursor: default; }
+    .cal-cell.today { border-color: var(--amber); }
+    .cal-cell.selected { background: var(--accent); color: var(--accent-text); border-color: var(--accent); }
+    .cal-dots { display: flex; gap: 3px; justify-content: center; margin-top: 3px; }
+    .dot { width: 5px; height: 5px; border-radius: 50%; }
+    .dot.class { background: var(--blue); }
+    .dot.deadline { background: var(--red); }
+    .dot.action { background: var(--purple); }
+
+    .empty-state {
+      text-align: center;
       color: var(--hint);
-      padding: 8px 2px;
-      border-right: 1px dashed var(--border);
-      font-variant-numeric: tabular-nums;
-    }
-
-    .gantt-row {
-      display: flex;
-      align-items: center;
-      border-bottom: 1px solid var(--border);
-      min-height: 40px;
-    }
-
-    .gantt-row:last-child {
-      border-bottom: none;
-    }
-
-    .gantt-row-label {
-      width: 132px;
-      min-width: 132px;
-      padding: 6px 10px;
-      font-size: 12px;
-      font-weight: 600;
-      border-right: 1px solid var(--border);
-      position: sticky;
-      left: 0;
-      background: var(--bg-sec);
-      z-index: 4;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-
-    .gantt-track {
-      flex: 1;
-      position: relative;
-      height: 40px;
-    }
-
-    .gantt-bar {
-      position: absolute;
-      top: 8px;
-      height: 24px;
-      border-radius: 7px;
-      background: rgba(59, 130, 246, 0.28);
-      border: 1px solid var(--accent);
-      display: flex;
-      align-items: center;
-      padding: 0 7px;
-      font-size: 11px;
-      font-weight: 600;
-      color: var(--text);
-      white-space: nowrap;
-      overflow: hidden;
-    }
-
-    .gantt-bar.done {
-      background: rgba(16, 185, 129, 0.24);
-      border-color: var(--green);
-    }
-
-    .gantt-bar.multi {
-      background: rgba(139, 92, 246, 0.25);
-      border-color: var(--purple);
-    }
-
-    .gantt-bar-fill {
-      position: absolute;
-      left: 0;
-      top: 0;
-      bottom: 0;
-      background: rgba(59, 130, 246, 0.35);
-      z-index: 0;
-    }
-
-    .gantt-bar span {
-      position: relative;
-      z-index: 1;
-    }
-
-    .now-line {
-      position: absolute;
-      top: 0;
-      bottom: 0;
-      width: 2px;
-      background: var(--red);
-      z-index: 8;
-      pointer-events: none;
-    }
-
-    .now-badge {
-      position: absolute;
-      top: 2px;
-      transform: translateX(-50%);
-      background: var(--red);
-      color: #fff;
-      font-size: 10px;
-      font-weight: 700;
-      padding: 1px 5px;
-      border-radius: 4px;
-      white-space: nowrap;
-    }
-
-    .toast {
-      position: fixed;
-      bottom: 20px;
-      left: 50%;
-      transform: translateX(-50%);
-      background: rgba(15, 23, 42, 0.92);
-      color: #fff;
-      padding: 8px 14px;
-      border-radius: 999px;
-      font-size: 12px;
-      opacity: 0;
-      pointer-events: none;
-      transition: opacity 0.2s;
-      z-index: 99;
-    }
-
-    .toast.show {
-      opacity: 1;
+      padding: 28px 14px;
+      background: var(--card);
+      border: 1px dashed var(--border);
+      border-radius: 12px;
+      font-size: 13px;
     }
   </style>
 </head>
 <body>
   <header class="app-header">
     <div class="header-top">
-      <div class="header-title">生活助理 · 日程看板</div>
-      <div class="header-date" id="headerDate">加载中...</div>
+      <div class="header-title">生活助理 · 行动看板</div>
+      <div class="header-meta" id="syncMeta">加载中...</div>
     </div>
     <nav class="tabs">
-      <button class="tab-btn active" data-tab="timeline">今日时间线</button>
-      <button class="tab-btn" data-tab="todos">待办清单</button>
-      <button class="tab-btn" data-tab="gantt">时间甘特图</button>
+      <button class="tab-btn active" data-tab="plan">日程安排</button>
+      <button class="tab-btn" data-tab="projects">大任务拆解</button>
+      <button class="tab-btn" data-tab="todos">全量待办</button>
+      <button class="tab-btn" data-tab="calendar">日历</button>
     </nav>
   </header>
 
   <main class="container">
-    <section id="view-timeline" class="view active">
-      <div class="hero-card" id="heroCard">
-        <div class="hero-label">下一关键节点</div>
-        <div class="hero-main" id="heroTitle">正在读取真实日程...</div>
-        <div class="hero-sub" id="heroSub"></div>
-      </div>
+    <!-- Tab 1: Day-by-day executable plan -->
+    <section class="view active" id="view-plan">
+      <div class="urgent-box" id="urgentBox"></div>
+      <div class="day-pills" id="dayPills"></div>
       <div class="section-title">
-        <span>今日时间线</span>
-        <span id="syncStamp"></span>
+        <span id="dayTitle">今日执行时间轴</span>
+        <span id="dayCount"></span>
       </div>
-      <div class="timeline" id="todayTimeline"></div>
-
-      <div class="section-title">
-        <span>近期日程总览</span>
-      </div>
-      <div class="timeline" id="upcomingTimeline"></div>
+      <div class="timeline" id="dayTimeline"></div>
     </section>
 
-    <section id="view-todos" class="view">
+    <!-- Tab 2: Big projects broken down -->
+    <section class="view" id="view-projects">
+      <div class="section-title">
+        <span>按死线倒排 · 大任务拆解路线图</span>
+        <span id="projStats"></span>
+      </div>
+      <div id="projectsList"></div>
+    </section>
+
+    <!-- Tab 3: Full todo pool -->
+    <section class="view" id="view-todos">
       <div class="todo-add">
-        <input class="todo-input" id="todoInput" type="text" placeholder="添加新待办..." />
-        <select class="todo-select" id="todoPrio">
-          <option value="high">高</option>
-          <option value="medium" selected>中</option>
-          <option value="low">低</option>
-        </select>
-        <button class="btn-primary" id="todoAddBtn">添加</button>
+        <input class="todo-input" id="newTodoInput" placeholder="补充一条新待办..." />
+        <button class="btn-primary" id="addTodoBtn">添加</button>
       </div>
-      <div class="filter-row" id="statusFilters">
-        <button class="pill active" data-status="all">全部</button>
-        <button class="pill" data-status="open">未完成</button>
-        <button class="pill" data-status="done">已完成</button>
-        <button class="pill" data-prio="high">仅高优</button>
-      </div>
-      <div class="todo-list" id="todoList"></div>
-      <div class="sync-bar">
-        <span id="todoStats">0 项待办</span>
-        <button class="btn-ghost" id="syncBtn">同步 / 复制待办</button>
-      </div>
+      <div class="filter-pills" id="todoFilters"></div>
+      <div id="todosList"></div>
     </section>
 
-    <section id="view-gantt" class="view">
-      <div class="gantt-controls">
-        <div class="filter-row" style="margin:0;padding:0;">
-          <button class="pill active" data-gantt="day">今日小时轴</button>
-          <button class="pill" data-gantt="week">近期跨度</button>
-        </div>
-        <span class="header-date" id="ganttClock"></span>
+    <!-- Tab 4: Calendar -->
+    <section class="view" id="view-calendar">
+      <div class="cal-head">
+        <button class="cal-nav" id="prevMonth">‹ 上月</button>
+        <strong id="calMonthLabel"></strong>
+        <button class="cal-nav" id="nextMonth">下月 ›</button>
       </div>
-      <div class="gantt-wrap" id="ganttWrap"></div>
+      <div class="cal-grid" id="calGrid"></div>
+      <div class="section-title">
+        <span id="calDayTitle">选中日期安排</span>
+        <span id="calDayCount"></span>
+      </div>
+      <div class="timeline" id="calDayList"></div>
     </section>
   </main>
-
-  <div class="toast" id="toast"></div>
 
   <script>
     const tg = window.Telegram && window.Telegram.WebApp;
     if (tg) {
       tg.ready();
       tg.expand();
-      const applyTheme = () => {
-        document.documentElement.setAttribute("data-theme", tg.colorScheme === "light" ? "light" : "dark");
-      };
-      applyTheme();
-      tg.onEvent("themeChanged", applyTheme);
+      if (tg.colorScheme === 'light') {
+        document.documentElement.setAttribute('data-theme', 'light');
+      }
     }
 
-    const STORAGE_KEY = "life_board_todos_v1";
-    let appData = null;
-    let todos = [];
-    let filterStatus = "all";
-    let filterHighOnly = false;
-    let ganttMode = "day";
+    const DONE_KEY = 'life_board_done_v2';
+    const CUSTOM_KEY = 'life_board_custom_v2';
+    let DATA = null;
+    let doneMap = JSON.parse(localStorage.getItem(DONE_KEY) || '{}');
+    let customTodos = JSON.parse(localStorage.getItem(CUSTOM_KEY) || '[]');
+    let selectedDay = '';
+    let todoFilter = 'pending';
+    let calYear = 2026;
+    let calMonth = 11; // 0-indexed (11 = Dec)
+    let calSelectedDate = '';
 
-    function showToast(msg) {
-      const el = document.getElementById("toast");
-      el.textContent = msg;
-      el.classList.add("show");
-      setTimeout(() => el.classList.remove("show"), 2000);
-    }
-
-    function fmtNow() {
+    function localTodayISO() {
       const d = new Date();
-      const pad = (n) => String(n).padStart(2, "0");
-      const weeks = ["日", "一", "二", "三", "四", "五", "六"];
-      return {
-        dateStr: `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`,
-        label: `${pad(d.getMonth() + 1)}月${pad(d.getDate())}日 周${weeks[d.getDay()]} ${pad(d.getHours())}:${pad(d.getMinutes())}`,
-        hhmm: `${pad(d.getHours())}:${pad(d.getMinutes())}`,
-        hourFloat: d.getHours() + d.getMinutes() / 60
-      };
+      const y = d.getFullYear();
+      const m = String(d.getMonth() + 1).padStart(2, '0');
+      const day = String(d.getDate()).padStart(2, '0');
+      return `${y}-${m}-${day}`;
     }
 
-    function escapeHtml(str) {
-      return String(str || "")
-        .replace(/&/g, "&amp;")
-        .replace(/</g, "&lt;")
-        .replace(/>/g, "&gt;")
-        .replace(/"/g, "&quot;");
+    function addDaysISO(iso, delta) {
+      const [y, m, d] = iso.split('-').map(Number);
+      const dt = new Date(y, m - 1, d + delta);
+      return `${dt.getFullYear()}-${String(dt.getMonth() + 1).padStart(2, '0')}-${String(dt.getDate()).padStart(2, '0')}`;
     }
 
-    function renderTimeline() {
-      const now = fmtNow();
-      document.getElementById("headerDate").textContent = now.label;
-      document.getElementById("syncStamp").textContent = `数据更新 ${appData.generatedAt.slice(5, 16)}`;
+    function weekdayCN(iso) {
+      const [y, m, d] = iso.split('-').map(Number);
+      return '周' + ['日', '一', '二', '三', '四', '五', '六'][new Date(y, m - 1, d).getDay()];
+    }
 
-      const list = appData.todayTimeline || [];
-      let nextItem = list.find((it) => it.status !== "done" && it.endHour > now.hourFloat);
-      const heroTitle = document.getElementById("heroTitle");
-      const heroSub = document.getElementById("heroSub");
-      if (nextItem) {
-        heroTitle.textContent = `${nextItem.displayTime} · ${nextItem.title}`;
-        const diffMin = Math.max(0, Math.round((nextItem.startHour - now.hourFloat) * 60));
-        const timeHint = nextItem.startHour <= now.hourFloat ? "正在进行中" : `距开始约 ${Math.floor(diffMin / 60)}小时${diffMin % 60}分`;
-        heroSub.textContent = `${timeHint}${nextItem.location ? " · " + nextItem.location : ""}`;
-      } else {
-        heroTitle.textContent = "今日核心节点已全部结束";
-        heroSub.textContent = "记得晚上 20:30 校园走与睡前护肤";
+    function friendlyDayLabel(iso, today) {
+      if (iso === today) return '今天';
+      if (iso === addDaysISO(today, 1)) return '明天';
+      if (iso === addDaysISO(today, 2)) return '后天';
+      return weekdayCN(iso);
+    }
+
+    function isDone(id, defaultVal = false) {
+      return id in doneMap ? !!doneMap[id] : !!defaultVal;
+    }
+
+    function toggleDone(id) {
+      doneMap[id] = !isDone(id);
+      localStorage.setItem(DONE_KEY, JSON.stringify(doneMap));
+      renderAll();
+    }
+
+    function kindLabel(kind) {
+      if (kind === 'class') return ['课程', 'class'];
+      if (kind === 'deadline') return ['硬死线', 'p0'];
+      if (kind === 'action') return ['拆解步骤', 'action'];
+      return ['待办', 'todo'];
+    }
+
+    function esc(s) {
+      return String(s || '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+    }
+
+    function renderUrgent() {
+      const box = document.getElementById('urgentBox');
+      const today = localTodayISO();
+      const items = (DATA.urgentNow || []).filter(it => !isDone(it.id));
+      if (!items.length) {
+        box.innerHTML = `<div class="urgent-head"><span class="urgent-label">✅ 今明两日 P0 紧急事项已全部勾选</span></div>`;
+        return;
       }
-
-      const todayEl = document.getElementById("todayTimeline");
-      todayEl.innerHTML = list.map((it) => {
-        let stateClass = "";
-        let badgeText = "待开始";
-        let badgeClass = "upcoming";
-        if (it.status === "done" || now.hourFloat > it.endHour) {
-          stateClass = "done";
-          badgeText = it.status === "done" ? "已完成" : "已过时段";
-          badgeClass = "done";
-        } else if (now.hourFloat >= it.startHour && now.hourFloat <= it.endHour) {
-          stateClass = "now";
-          badgeText = "进行中";
-          badgeClass = "now";
-        }
-        return `
-          <div class="tl-item ${stateClass}">
-            <div class="tl-head">
-              <span class="tl-time">${escapeHtml(it.displayTime)}</span>
-              <span class="badge ${badgeClass}">${badgeText}</span>
+      box.innerHTML = `
+        <div class="urgent-head">
+          <span class="urgent-label">🔥 马上要做的事（今明 P0 · 剩 ${items.length} 项）</span>
+        </div>
+        ${items.slice(0, 5).map(it => `
+          <div class="urgent-item">
+            <button class="chk ${isDone(it.id) ? 'checked' : ''}" onclick="toggleDone('${esc(it.id)}')">${isDone(it.id) ? '✓' : ''}</button>
+            <div class="tl-body">
+              <div class="tl-title" style="font-size:13px">${esc(it.title)}</div>
+              <div class="tl-meta">${friendlyDayLabel(it.date, today)} ${it.date.slice(5)} · ${esc(it.displayTime)}</div>
             </div>
-            <div class="tl-title">${escapeHtml(it.title)}</div>
-            ${it.location ? `<div class="tl-meta">地点：${escapeHtml(it.location)}</div>` : ""}
-            ${it.note ? `<div class="tl-meta">${escapeHtml(it.note)}</div>` : ""}
+          </div>
+        `).join('')}
+      `;
+    }
+
+    function renderDayPills() {
+      const today = localTodayISO();
+      const dates = Object.keys(DATA.dayPlans || {}).filter(d => d >= today).sort();
+      if (!selectedDay || !dates.includes(selectedDay)) {
+        selectedDay = dates[0] || today;
+      }
+      const pills = document.getElementById('dayPills');
+      pills.innerHTML = dates.map(d => {
+        const cnt = (DATA.dayPlans[d] || []).filter(x => !isDone(x.id, x.done)).length;
+        return `
+          <button class="day-pill ${d === selectedDay ? 'active' : ''}" onclick="selectDay('${d}')">
+            <span>${friendlyDayLabel(d, today)} ${d.slice(5)}</span>
+            <span class="sub">${cnt} 项待办</span>
+          </button>
+        `;
+      }).join('');
+    }
+
+    function selectDay(d) {
+      selectedDay = d;
+      renderDayPills();
+      renderDayTimeline();
+    }
+
+    function renderDayTimeline() {
+      const today = localTodayISO();
+      const list = (DATA.dayPlans && DATA.dayPlans[selectedDay]) || [];
+      const rem = list.filter(x => !isDone(x.id, x.done)).length;
+      document.getElementById('dayTitle').textContent = `${friendlyDayLabel(selectedDay, today)}（${selectedDay} ${weekdayCN(selectedDay)}）可执行日程`;
+      document.getElementById('dayCount').textContent = `未完 ${rem} / 共 ${list.length}`;
+
+      const el = document.getElementById('dayTimeline');
+      if (!list.length) {
+        el.innerHTML = `<div class="empty-state">这一天暂无排期</div>`;
+        return;
+      }
+      el.innerHTML = list.map(it => {
+        const checked = isDone(it.id, it.done);
+        const [kText, kCls] = kindLabel(it.kind);
+        return `
+          <div class="tl-card kind-${it.kind} ${checked ? 'is-done' : ''}">
+            <button class="chk ${checked ? 'checked' : ''}" onclick="toggleDone('${esc(it.id)}')">${checked ? '✓' : ''}</button>
+            <div class="tl-body">
+              <div class="tl-head">
+                <span class="tl-time">${esc(it.displayTime)}</span>
+                <div style="display:flex;gap:4px">
+                  <span class="badge ${kCls}">${kText}</span>
+                  ${it.priority === 'P0' ? '<span class="badge p0">P0</span>' : ''}
+                </div>
+              </div>
+              <div class="tl-title">${esc(it.title)}</div>
+              ${it.location ? `<div class="tl-meta">📍 ${esc(it.location)}</div>` : ''}
+              ${it.note ? `<div class="tl-meta">${esc(it.note)}</div>` : ''}
+            </div>
           </div>
         `;
-      }).join("");
+      }).join('');
+    }
 
-      const upEl = document.getElementById("upcomingTimeline");
-      const upcoming = (appData.upcomingEvents || []).slice().sort((a, b) => a.date.localeCompare(b.date));
-      upEl.innerHTML = upcoming.map((it) => {
-        const isDone = it.status === "done";
+    function renderProjects() {
+      const projs = DATA.bigProjects || [];
+      const today = localTodayISO();
+      let totalS = 0, doneS = 0;
+      const html = projs.map(p => {
+        const steps = p.steps || [];
+        const dCnt = steps.filter(s => isDone(s.id, s.done)).length;
+        totalS += steps.length;
+        doneS += dCnt;
+        const pct = steps.length ? Math.round((dCnt / steps.length) * 100) : 0;
+        const dLeft = p.daysLeft;
+        const dlBadge = dLeft === null ? '' : (dLeft <= 1 ? `<span class="badge p0">剩 ${Math.max(0, dLeft)} 天</span>` : dLeft <= 5 ? `<span class="badge p1">剩 ${dLeft} 天</span>` : `<span class="badge">剩 ${dLeft} 天</span>`);
         return `
-          <div class="tl-item ${isDone ? "done" : ""}">
-            <div class="tl-head">
-              <span class="tl-time">${escapeHtml(it.date)} ${escapeHtml(it.time)}</span>
-              <span class="badge ${isDone ? "done" : "upcoming"}">${isDone ? "已完成" : "已排期"}</span>
+          <div class="proj-card">
+            <div class="proj-top">
+              <div class="proj-title">${esc(p.title)}</div>
+              <div style="display:flex;gap:4px;flex-shrink:0">${dlBadge}<span class="badge ${p.priority.toLowerCase()}">${p.priority}</span></div>
             </div>
-            <div class="tl-title">${escapeHtml(it.title)}</div>
-            ${it.location ? `<div class="tl-meta">地点：${escapeHtml(it.location)}</div>` : ""}
+            <div class="proj-summary">死线：${esc(p.deadline)} ｜ ${esc(p.summary)}</div>
+            <div class="progress-bar"><div class="progress-fill" style="width:${pct}%"></div></div>
+            ${steps.map(st => {
+              const checked = isDone(st.id, st.done);
+              return `
+                <div class="step-row ${checked ? 'is-done' : ''}">
+                  <button class="chk ${checked ? 'checked' : ''}" onclick="toggleDone('${esc(st.id)}')">${checked ? '✓' : ''}</button>
+                  <div class="tl-body">
+                    <div class="step-title">${esc(st.title)}</div>
+                    <div class="step-date">排期：${st.date ? `${friendlyDayLabel(st.date, today)} ${st.date.slice(5)} ${esc(st.timeSlot)}` : '待定'} ${st.duration ? `· ${esc(st.duration)}` : ''}</div>
+                  </div>
+                </div>
+              `;
+            }).join('')}
           </div>
         `;
-      }).join("");
-    }
-
-    function loadTodos() {
-      let saved = [];
-      try {
-        saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
-      } catch (_) {
-        saved = [];
-      }
-      const map = new Map();
-      (appData.defaultTodos || []).forEach((t) => map.set(t.id, { ...t }));
-      saved.forEach((t) => {
-        if (map.has(t.id)) {
-          map.get(t.id).done = !!t.done;
-        } else {
-          map.set(t.id, t);
-        }
-      });
-      todos = Array.from(map.values());
-      saveTodos();
-    }
-
-    function saveTodos() {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(todos));
+      }).join('');
+      document.getElementById('projStats').textContent = `总进度 ${doneS}/${totalS} 步`;
+      document.getElementById('projectsList').innerHTML = html || `<div class="empty-state">暂无大任务</div>`;
     }
 
     function renderTodos() {
-      const listEl = document.getElementById("todoList");
-      const filtered = todos.filter((t) => {
-        if (filterStatus === "open" && t.done) return false;
-        if (filterStatus === "done" && !t.done) return false;
-        if (filterHighOnly && t.priority !== "high") return false;
-        return true;
+      const filters = [
+        ['pending', '未完成'],
+        ['P0', '🔥 马上做 P0'],
+        ['study', '📚 学业考试'],
+        ['campus', '🏕️ 军训与校园'],
+        ['business', '💼 商业与整理'],
+        ['backlog', '📌 待核销/收藏'],
+        ['all', '全部']
+      ];
+      document.getElementById('todoFilters').innerHTML = filters.map(([k, label]) => `
+        <button class="f-pill ${todoFilter === k ? 'active' : ''}" onclick="setTodoFilter('${k}')">${label}</button>
+      `).join('');
+
+      const merged = [...customTodos, ...(DATA.allTodos || [])];
+      const filtered = merged.filter(t => {
+        const checked = isDone(t.id, t.done);
+        if (todoFilter === 'pending') return !checked;
+        if (todoFilter === 'P0') return t.priority === 'P0' && !checked;
+        if (todoFilter === 'all') return true;
+        return t.category === todoFilter;
       });
-      listEl.innerHTML = filtered.length
-        ? filtered.map((t) => `
-          <div class="todo-item ${t.done ? "done" : ""}" data-id="${escapeHtml(t.id)}">
-            <div class="todo-check" data-action="toggle">${t.done ? "✓" : ""}</div>
-            <span class="prio-dot prio-${escapeHtml(t.priority)}"></span>
-            <div class="todo-text">${escapeHtml(t.title)}</div>
-            <button class="todo-del" data-action="delete" title="删除">×</button>
-          </div>
-        `).join("")
-        : `<div class="tl-item"><div class="tl-meta">当前筛选下暂无待办</div></div>`;
 
-      const openCount = todos.filter((t) => !t.done).length;
-      document.getElementById("todoStats").textContent = `未完成 ${openCount} / 共 ${todos.length} 项`;
-    }
-
-    function renderGantt() {
-      const now = fmtNow();
-      document.getElementById("ganttClock").textContent = `当前 ${now.hhmm}`;
-      const wrap = document.getElementById("ganttWrap");
-
-      if (ganttMode === "day") {
-        const minH = 7;
-        const maxH = 23;
-        const span = maxH - minH;
-        const ticks = [];
-        for (let h = minH; h < maxH; h += 2) {
-          ticks.push(`${String(h).padStart(2, "0")}:00`);
-        }
-        const rows = (appData.todayTimeline || []).map((it) => {
-          const s = Math.max(minH, Math.min(maxH, it.startHour));
-          const e = Math.max(s + 0.4, Math.min(maxH, it.endHour));
-          const leftPct = ((s - minH) / span) * 100;
-          const widthPct = ((e - s) / span) * 100;
-          let prog = 0;
-          if (it.status === "done" || now.hourFloat >= it.endHour) prog = 100;
-          else if (now.hourFloat > it.startHour) prog = Math.round(((now.hourFloat - it.startHour) / (it.endHour - it.startHour)) * 100);
-          return `
-            <div class="gantt-row">
-              <div class="gantt-row-label" title="${escapeHtml(it.title)}">${escapeHtml(it.title)}</div>
-              <div class="gantt-track">
-                <div class="gantt-bar ${it.status === "done" ? "done" : ""}" style="left:${leftPct.toFixed(2)}%;width:${Math.max(widthPct, 6).toFixed(2)}%;">
-                  <div class="gantt-bar-fill" style="width:${prog}%"></div>
-                  <span>${escapeHtml(it.displayTime)}</span>
-                </div>
+      const el = document.getElementById('todosList');
+      if (!filtered.length) {
+        el.innerHTML = `<div class="empty-state">这个分类下没有待办了</div>`;
+        return;
+      }
+      el.innerHTML = filtered.map(t => {
+        const checked = isDone(t.id, t.done);
+        return `
+          <div class="todo-card ${checked ? 'is-done' : ''}">
+            <button class="chk ${checked ? 'checked' : ''}" onclick="toggleDone('${esc(t.id)}')">${checked ? '✓' : ''}</button>
+            <div class="tl-body">
+              <div class="tl-head">
+                <span class="badge ${String(t.priority || 'P1').toLowerCase()}">${esc(t.priority || 'P1')}</span>
+                ${t.due ? `<span class="tl-meta">截止/排期：${esc(t.due)} ${esc(t.timeSlot || '')}</span>` : ''}
               </div>
-            </div>
-          `;
-        }).join("");
-
-        const showRed = now.hourFloat >= minH && now.hourFloat <= maxH;
-        const redLeft = ((now.hourFloat - minH) / span) * 100;
-        wrap.innerHTML = `
-          <div class="gantt-canvas">
-            <div class="gantt-header">
-              <div class="gantt-label-col">今日任务</div>
-              <div class="gantt-grid-header">
-                ${ticks.map((t) => `<div class="gantt-tick">${t}</div>`).join("")}
-                ${showRed ? `<div class="now-line" style="left:${redLeft.toFixed(2)}%;"><div class="now-badge">${now.hhmm}</div></div>` : ""}
-              </div>
-            </div>
-            <div style="position:relative;">
-              ${rows}
-              ${showRed ? `<div class="now-line" style="left:calc(132px + (100% - 132px) * ${(redLeft / 100).toFixed(4)});"></div>` : ""}
+              <div class="tl-title">${esc(t.title)}</div>
+              ${t.note ? `<div class="tl-meta">${esc(t.note)}</div>` : ''}
             </div>
           </div>
         `;
-      } else {
-        const startDay = new Date("2026-12-05T00:00:00");
-        const days = 12;
-        const ticks = [];
-        for (let i = 0; i < days; i++) {
-          const d = new Date(startDay.getTime() + i * 86400000);
-          ticks.push(`${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`);
-        }
-        const toDayIdx = (dateStr) => {
-          const d = new Date(`${dateStr}T00:00:00`);
-          return (d - startDay) / 86400000;
-        };
-        const rows = (appData.upcomingEvents || []).map((it) => {
-          const s = Math.max(0, toDayIdx(it.date));
-          const e = Math.min(days, Math.max(s + 1, toDayIdx(it.endDate || it.date) + 1));
-          const leftPct = (s / days) * 100;
-          const widthPct = ((e - s) / days) * 100;
-          const isMulti = (e - s) > 1.5;
-          return `
-            <div class="gantt-row">
-              <div class="gantt-row-label" title="${escapeHtml(it.title)}">${escapeHtml(it.title)}</div>
-              <div class="gantt-track">
-                <div class="gantt-bar ${it.status === "done" ? "done" : isMulti ? "multi" : ""}" style="left:${leftPct.toFixed(2)}%;width:${widthPct.toFixed(2)}%;">
-                  <span>${escapeHtml(it.date.slice(5))}${isMulti ? "→" + escapeHtml((it.endDate || "").slice(5)) : ""}</span>
-                </div>
-              </div>
-            </div>
-          `;
-        }).join("");
+      }).join('');
+    }
 
-        const todayIdx = Math.max(0, Math.min(days, toDayIdx(now.dateStr) + now.hourFloat / 24));
-        const redLeft = (todayIdx / days) * 100;
-        wrap.innerHTML = `
-          <div class="gantt-canvas" style="min-width:740px;">
-            <div class="gantt-header">
-              <div class="gantt-label-col">近期日程</div>
-              <div class="gantt-grid-header">
-                ${ticks.map((t) => `<div class="gantt-tick">${t}</div>`).join("")}
-                <div class="now-line" style="left:${redLeft.toFixed(2)}%;"><div class="now-badge">今天</div></div>
-              </div>
-            </div>
-            <div style="position:relative;">
-              ${rows}
-              <div class="now-line" style="left:calc(132px + (100% - 132px) * ${(redLeft / 100).toFixed(4)});"></div>
+    function setTodoFilter(k) {
+      todoFilter = k;
+      renderTodos();
+    }
+
+    function renderCalendar() {
+      const today = localTodayISO();
+      if (!calSelectedDate) calSelectedDate = today;
+      document.getElementById('calMonthLabel').textContent = `${calYear} 年 ${calMonth + 1} 月`;
+
+      const firstDay = new Date(calYear, calMonth, 1).getDay();
+      const daysInMonth = new Date(calYear, calMonth + 1, 0).getDate();
+      const dows = ['日', '一', '二', '三', '四', '五', '六'];
+
+      let html = dows.map(d => `<div class="cal-dow">${d}</div>`).join('');
+      for (let i = 0; i < firstDay; i++) html += `<div class="cal-cell empty"></div>`;
+
+      for (let d = 1; d <= daysInMonth; d++) {
+        const iso = `${calYear}-${String(calMonth + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+        const items = (DATA.dayPlans && DATA.dayPlans[iso]) || [];
+        const hasClass = items.some(x => x.kind === 'class');
+        const hasDead = items.some(x => x.kind === 'deadline' || x.priority === 'P0');
+        const hasAct = items.some(x => x.kind === 'action' || x.kind === 'todo');
+        html += `
+          <div class="cal-cell ${iso === today ? 'today' : ''} ${iso === calSelectedDate ? 'selected' : ''}" onclick="pickCalDate('${iso}')">
+            <span>${d}</span>
+            <div class="cal-dots">
+              ${hasClass ? '<span class="dot class"></span>' : ''}
+              ${hasDead ? '<span class="dot deadline"></span>' : ''}
+              ${hasAct ? '<span class="dot action"></span>' : ''}
             </div>
           </div>
         `;
       }
+      document.getElementById('calGrid').innerHTML = html;
+
+      const dayItems = (DATA.dayPlans && DATA.dayPlans[calSelectedDate]) || [];
+      document.getElementById('calDayTitle').textContent = `${calSelectedDate} ${weekdayCN(calSelectedDate)} 安排`;
+      document.getElementById('calDayCount').textContent = `${dayItems.length} 项`;
+      document.getElementById('calDayList').innerHTML = dayItems.length
+        ? dayItems.map(it => {
+            const [kText, kCls] = kindLabel(it.kind);
+            return `
+              <div class="tl-card kind-${it.kind}">
+                <div class="tl-body">
+                  <div class="tl-head">
+                    <span class="tl-time">${esc(it.displayTime)}</span>
+                    <span class="badge ${kCls}">${kText}</span>
+                  </div>
+                  <div class="tl-title">${esc(it.title)}</div>
+                  ${it.location ? `<div class="tl-meta">📍 ${esc(it.location)}</div>` : ''}
+                  ${it.note ? `<div class="tl-meta">${esc(it.note)}</div>` : ''}
+                </div>
+              </div>
+            `;
+          }).join('')
+        : `<div class="empty-state">当天暂无具体排期（12-17 至 12-30 为封闭军训期）</div>`;
     }
 
-    document.querySelectorAll(".tab-btn").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        document.querySelectorAll(".tab-btn").forEach((b) => b.classList.remove("active"));
-        document.querySelectorAll(".view").forEach((v) => v.classList.remove("active"));
-        btn.classList.add("active");
-        document.getElementById(`view-${btn.dataset.tab}`).classList.add("active");
-        if (btn.dataset.tab === "gantt") renderGantt();
+    function pickCalDate(iso) {
+      calSelectedDate = iso;
+      renderCalendar();
+    }
+
+    function renderAll() {
+      if (!DATA) return;
+      document.getElementById('syncMeta').textContent = `同步于 ${DATA.generatedAt.slice(5, 16)}`;
+      renderUrgent();
+      renderDayPills();
+      renderDayTimeline();
+      renderProjects();
+      renderTodos();
+      renderCalendar();
+    }
+
+    document.querySelectorAll('.tab-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+        document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+        btn.classList.add('active');
+        document.getElementById('view-' + btn.dataset.tab).classList.add('active');
       });
     });
 
-    document.getElementById("todoAddBtn").addEventListener("click", () => {
-      const input = document.getElementById("todoInput");
-      const title = input.value.trim();
-      if (!title) return;
-      const priority = document.getElementById("todoPrio").value;
-      todos.unshift({ id: `usr-${Date.now()}`, title, priority, done: false, source: "user" });
-      input.value = "";
-      saveTodos();
-      renderTodos();
-      if (tg && tg.HapticFeedback) tg.HapticFeedback.impactOccurred("light");
-    });
-
-    document.getElementById("todoInput").addEventListener("keydown", (e) => {
-      if (e.key === "Enter") document.getElementById("todoAddBtn").click();
-    });
-
-    document.getElementById("todoList").addEventListener("click", (e) => {
-      const itemEl = e.target.closest(".todo-item");
-      if (!itemEl) return;
-      const id = itemEl.dataset.id;
-      const action = e.target.dataset.action;
-      if (action === "toggle") {
-        const target = todos.find((t) => t.id === id);
-        if (target) target.done = !target.done;
-        saveTodos();
-        renderTodos();
-        if (tg && tg.HapticFeedback) tg.HapticFeedback.impactOccurred("light");
-      } else if (action === "delete") {
-        todos = todos.filter((t) => t.id !== id);
-        saveTodos();
-        renderTodos();
-      }
-    });
-
-    document.getElementById("statusFilters").addEventListener("click", (e) => {
-      const btn = e.target.closest(".pill");
-      if (!btn) return;
-      if (btn.dataset.status) {
-        filterStatus = btn.dataset.status;
-        document.querySelectorAll("#statusFilters [data-status]").forEach((p) => p.classList.remove("active"));
-        btn.classList.add("active");
-      } else if (btn.dataset.prio) {
-        filterHighOnly = !filterHighOnly;
-        btn.classList.toggle("active", filterHighOnly);
-      }
-      renderTodos();
-    });
-
-    document.querySelectorAll("[data-gantt]").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        document.querySelectorAll("[data-gantt]").forEach((b) => b.classList.remove("active"));
-        btn.classList.add("active");
-        ganttMode = btn.dataset.gantt;
-        renderGantt();
+    document.getElementById('addTodoBtn').addEventListener('click', () => {
+      const inp = document.getElementById('newTodoInput');
+      const val = inp.value.trim();
+      if (!val) return;
+      customTodos.unshift({
+        id: 'custom-' + Date.now(),
+        title: val,
+        priority: 'P1',
+        category: 'backlog',
+        due: localTodayISO(),
+        note: '手机看板手动新增',
+        done: false
       });
+      localStorage.setItem(CUSTOM_KEY, JSON.stringify(customTodos));
+      inp.value = '';
+      renderTodos();
     });
 
-    document.getElementById("syncBtn").addEventListener("click", async () => {
-      const payload = JSON.stringify({ updatedAt: new Date().toISOString(), todos }, null, 2);
+    document.getElementById('prevMonth').addEventListener('click', () => {
+      calMonth--;
+      if (calMonth < 0) { calMonth = 11; calYear--; }
+      renderCalendar();
+    });
+    document.getElementById('nextMonth').addEventListener('click', () => {
+      calMonth++;
+      if (calMonth > 11) { calMonth = 0; calYear++; }
+      renderCalendar();
+    });
+
+    async function init() {
       try {
-        await navigator.clipboard.writeText(payload);
-        showToast("已复制待办 JSON 到剪贴板");
-      } catch (_) {
-        showToast("已保存在本地缓存");
+        const res = await fetch('./data.json?t=' + Date.now(), { cache: 'no-store' });
+        DATA = await res.json();
+        const today = localTodayISO();
+        const [y, m] = today.split('-').map(Number);
+        calYear = y;
+        calMonth = m - 1;
+        calSelectedDate = today;
+        renderAll();
+      } catch (e) {
+        document.getElementById('syncMeta').textContent = '加载失败，请下拉刷新';
       }
-      if (tg && typeof tg.sendData === "function") {
-        try { tg.sendData(payload); } catch (_) {}
-      }
-    });
-
-    fetch(`./data.json?t=${Date.now()}`)
-      .then((r) => r.json())
-      .then((data) => {
-        appData = data;
-        loadTodos();
-        renderTimeline();
-        renderTodos();
-        renderGantt();
-        setInterval(() => {
-          renderTimeline();
-          renderGantt();
-        }, 60000);
-      })
-      .catch((err) => {
-        document.getElementById("heroTitle").textContent = "日程数据加载失败";
-        document.getElementById("heroSub").textContent = String(err);
-      });
+    }
+    init();
   </script>
 </body>
 </html>
