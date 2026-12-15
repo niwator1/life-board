@@ -1056,7 +1056,8 @@
         const res = await fetch('./panel_endpoint.json?t=' + Date.now(), { cache: 'no-store' });
         const ep = await res.json();
         if (!ep.panel_url || !ep.token) throw new Error('面板地址未同步');
-        frame.src = `${ep.panel_url}/?role=life&token=${encodeURIComponent(ep.token)}`;
+        const scheme = document.documentElement.getAttribute('data-theme') === 'light' ? 'light' : 'dark';
+        frame.src = `${ep.panel_url}/?role=life&embed=1&theme=${scheme}&token=${encodeURIComponent(ep.token)}`;
         frame.style.display = 'block';
         frame.dataset.loaded = '1';
         st.style.display = 'none';
