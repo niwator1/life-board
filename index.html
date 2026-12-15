@@ -575,9 +575,12 @@
 
     const DONE_KEY = 'life_board_done_v2';
     const CUSTOM_KEY = 'life_board_custom_v2';
+    const PENDING_KEY = 'life_board_pending_sync_v1';
     let DATA = null;
     let doneMap = JSON.parse(localStorage.getItem(DONE_KEY) || '{}');
     let customTodos = JSON.parse(localStorage.getItem(CUSTOM_KEY) || '[]');
+    let pendingSync = JSON.parse(localStorage.getItem(PENDING_KEY) || 'null');
+    let syncStatusText = '';
     let selectedDay = '';
     let todoFilter = 'pending';
     let calYear = 2026;
@@ -610,14 +613,108 @@
       return weekdayCN(iso);
     }
 
+    function findItemTitle(id) {
+      if (!DATA) return id;
+      for (const arr of Object.values(DATA.dayPlans || {})) {
+        const hit = arr.find(x => x.id === id);
+        if (hit) return hit.title;
+      }
+      for (const p of (DATA.bigProjects || [])) {
+        const hit = (p.steps || []).find(s => s.id === id);
+        if (hit) return hit.title;
+      }
+      const td = (DATA.allTodos || []).find(t => t.id === id);
+      if (td) return td.title;
+      const ct = customTodos.find(c => c.id === id);
+      if (ct) return ct.title;
+      return id;
+    }
+
+    function updateSyncBadge(text) {
+      syncStatusText = text;
+      const el = document.getElementById('syncMeta');
+      if (el && DATA) {
+        el.textContent = `${text} · ${DATA.generatedAt ? DATA.generatedAt.slice(5, 16) : ''}`;
+      }
+    }
+
+    async function pushSyncToServer(change) {
+      const apiBase = DATA && DATA.apiBase ? DATA.apiBase.replace(/\/$/, '') : '';
+      const payload = { doneMap, customTodos, change: change || null };
+      if (!apiBase) {
+        pendingSync = payload;
+        localStorage.setItem(PENDING_KEY, JSON.stringify(pendingSync));
+        updateSyncBadge('○ 暂存本地');
+        return;
+      }
+      updateSyncBadge('● 同步给助理中…');
+      try {
+        const resp = await fetch(apiBase + '/api/sync', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload),
+        });
+        if (!resp.ok) throw new Error('HTTP ' + resp.status);
+        pendingSync = null;
+        localStorage.removeItem(PENDING_KEY);
+        const now = new Date();
+        const hhmm = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
+        updateSyncBadge(`🟢 已实时同步给助理 ${hhmm}`);
+      } catch (e) {
+        pendingSync = payload;
+        localStorage.setItem(PENDING_KEY, JSON.stringify(pendingSync));
+        updateSyncBadge('○ 离线暂存，联网自动回传');
+      }
+    }
+
+    async function pullServerState() {
+      const apiBase = DATA && DATA.apiBase ? DATA.apiBase.replace(/\/$/, '') : '';
+      if (DATA && DATA.serverState) {
+        doneMap = Object.assign({}, DATA.serverState.doneMap || {}, doneMap);
+        if (Array.isArray(DATA.serverState.customTodos) && DATA.serverState.customTodos.length) {
+          const seen = new Set(customTodos.map(x => x.id));
+          for (const ct of DATA.serverState.customTodos) {
+            if (!seen.has(ct.id)) customTodos.push(ct);
+          }
+        }
+      }
+      if (!apiBase) return;
+      try {
+        const resp = await fetch(apiBase + '/api/state?t=' + Date.now(), { cache: 'no-store' });
+        if (!resp.ok) throw new Error('HTTP ' + resp.status);
+        const st = await resp.json();
+        if (st && st.ok) {
+          // Server is authoritative unless we have unsent local changes
+          if (!pendingSync) {
+            doneMap = Object.assign({}, st.doneMap || {});
+            if (Array.isArray(st.customTodos)) customTodos = st.customTodos;
+            localStorage.setItem(DONE_KEY, JSON.stringify(doneMap));
+            localStorage.setItem(CUSTOM_KEY, JSON.stringify(customTodos));
+            updateSyncBadge('🟢 双向实时同步已连通');
+          } else {
+            await pushSyncToServer(pendingSync.change || null);
+          }
+          renderAll();
+        }
+      } catch (e) {
+        updateSyncBadge('○ 离线模式（联网自动同步）');
+      }
+    }
+
     function isDone(id, defaultVal = false) {
       return id in doneMap ? !!doneMap[id] : !!defaultVal;
     }
 
     function toggleDone(id) {
-      doneMap[id] = !isDone(id);
+      const nextVal = !isDone(id);
+      doneMap[id] = nextVal;
       localStorage.setItem(DONE_KEY, JSON.stringify(doneMap));
       renderAll();
+      pushSyncToServer({
+        id,
+        title: findItemTitle(id),
+        action: nextVal ? 'done' : 'undone',
+      });
     }
 
     function kindLabel(kind) {
@@ -865,7 +962,9 @@
 
     function renderAll() {
       if (!DATA) return;
-      document.getElementById('syncMeta').textContent = `同步于 ${DATA.generatedAt.slice(5, 16)}`;
+      document.getElementById('syncMeta').textContent = syncStatusText
+        ? `${syncStatusText} · ${DATA.generatedAt.slice(5, 16)}`
+        : `同步于 ${DATA.generatedAt.slice(5, 16)}`;
       renderUrgent();
       renderDayPills();
       renderDayTimeline();
@@ -887,7 +986,7 @@
       const inp = document.getElementById('newTodoInput');
       const val = inp.value.trim();
       if (!val) return;
-      customTodos.unshift({
+      const newItem = {
         id: 'custom-' + Date.now(),
         title: val,
         priority: 'P1',
@@ -895,10 +994,12 @@
         due: localTodayISO(),
         note: '手机看板手动新增',
         done: false
-      });
+      };
+      customTodos.unshift(newItem);
       localStorage.setItem(CUSTOM_KEY, JSON.stringify(customTodos));
       inp.value = '';
       renderTodos();
+      pushSyncToServer({ id: newItem.id, title: val, action: 'add' });
     });
 
     document.getElementById('prevMonth').addEventListener('click', () => {
@@ -922,6 +1023,7 @@
         calMonth = m - 1;
         calSelectedDate = today;
         renderAll();
+        pullServerState();
       } catch (e) {
         document.getElementById('syncMeta').textContent = '加载失败，请下拉刷新';
       }
