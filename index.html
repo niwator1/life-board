@@ -579,7 +579,8 @@
     let DATA = null;
     let doneMap = JSON.parse(localStorage.getItem(DONE_KEY) || '{}');
     let customTodos = JSON.parse(localStorage.getItem(CUSTOM_KEY) || '[]');
-    let pendingSync = JSON.parse(localStorage.getItem(PENDING_KEY) || 'null');
+    let pendingQueue = JSON.parse(localStorage.getItem(PENDING_KEY) || '[]');
+    if (!Array.isArray(pendingQueue)) pendingQueue = [];
     let syncStatusText = '';
     let selectedDay = '';
     let todoFilter = 'pending';
@@ -638,66 +639,77 @@
       }
     }
 
-    async function pushSyncToServer(change) {
-      const apiBase = DATA && DATA.apiBase ? DATA.apiBase.replace(/\/$/, '') : '';
-      const payload = { doneMap, customTodos, change: change || null };
-      if (!apiBase) {
-        pendingSync = payload;
-        localStorage.setItem(PENDING_KEY, JSON.stringify(pendingSync));
-        updateSyncBadge('○ 暂存本地');
-        return;
-      }
+    async function flushPendingQueue() {
+      const syncUrl = DATA && DATA.syncUrl ? DATA.syncUrl.replace(/\/$/, '') : '';
+      if (!syncUrl || !pendingQueue.length) return;
       updateSyncBadge('● 同步给助理中…');
-      try {
-        const resp = await fetch(apiBase + '/api/sync', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(payload),
-        });
-        if (!resp.ok) throw new Error('HTTP ' + resp.status);
-        pendingSync = null;
-        localStorage.removeItem(PENDING_KEY);
-        const now = new Date();
-        const hhmm = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
-        updateSyncBadge(`🟢 已实时同步给助理 ${hhmm}`);
-      } catch (e) {
-        pendingSync = payload;
-        localStorage.setItem(PENDING_KEY, JSON.stringify(pendingSync));
-        updateSyncBadge('○ 离线暂存，联网自动回传');
+      while (pendingQueue.length) {
+        const ev = pendingQueue[0];
+        try {
+          const resp = await fetch(syncUrl, {
+            method: 'POST',
+            body: JSON.stringify(ev),
+          });
+          if (!resp.ok) throw new Error('HTTP ' + resp.status);
+          pendingQueue.shift();
+          localStorage.setItem(PENDING_KEY, JSON.stringify(pendingQueue));
+        } catch (e) {
+          updateSyncBadge('○ 暂存本地，联网自动回传');
+          return;
+        }
       }
+      const now = new Date();
+      const hhmm = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
+      updateSyncBadge(`🟢 已实时同步给助理 ${hhmm}`);
+    }
+
+    function pushSyncToServer(ev) {
+      pendingQueue.push(ev);
+      localStorage.setItem(PENDING_KEY, JSON.stringify(pendingQueue));
+      flushPendingQueue();
     }
 
     async function pullServerState() {
-      const apiBase = DATA && DATA.apiBase ? DATA.apiBase.replace(/\/$/, '') : '';
       if (DATA && DATA.serverState) {
         doneMap = Object.assign({}, DATA.serverState.doneMap || {}, doneMap);
-        if (Array.isArray(DATA.serverState.customTodos) && DATA.serverState.customTodos.length) {
+        if (Array.isArray(DATA.serverState.customTodos)) {
           const seen = new Set(customTodos.map(x => x.id));
           for (const ct of DATA.serverState.customTodos) {
             if (!seen.has(ct.id)) customTodos.push(ct);
           }
         }
       }
-      if (!apiBase) return;
+      const syncUrl = DATA && DATA.syncUrl ? DATA.syncUrl.replace(/\/$/, '') : '';
+      if (!syncUrl) return;
       try {
-        const resp = await fetch(apiBase + '/api/state?t=' + Date.now(), { cache: 'no-store' });
-        if (!resp.ok) throw new Error('HTTP ' + resp.status);
-        const st = await resp.json();
-        if (st && st.ok) {
-          // Server is authoritative unless we have unsent local changes
-          if (!pendingSync) {
-            doneMap = Object.assign({}, st.doneMap || {});
-            if (Array.isArray(st.customTodos)) customTodos = st.customTodos;
-            localStorage.setItem(DONE_KEY, JSON.stringify(doneMap));
-            localStorage.setItem(CUSTOM_KEY, JSON.stringify(customTodos));
-            updateSyncBadge('🟢 双向实时同步已连通');
-          } else {
-            await pushSyncToServer(pendingSync.change || null);
+        const since = (DATA.serverState && DATA.serverState.lastMsgTs) ? String(DATA.serverState.lastMsgTs) : '12h';
+        const resp = await fetch(`${syncUrl}/json?poll=1&since=${encodeURIComponent(since)}`, { cache: 'no-store' });
+        if (resp.ok) {
+          const txt = await resp.text();
+          for (const line of txt.split('\n')) {
+            if (!line.trim()) continue;
+            try {
+              const pkt = JSON.parse(line);
+              if (pkt.event === 'message' && pkt.message) {
+                const ev = JSON.parse(pkt.message);
+                if (ev.type === 'toggle' && ev.id) {
+                  doneMap[ev.id] = !!ev.done;
+                } else if (ev.type === 'add' && ev.item && ev.item.id) {
+                  if (!customTodos.some(x => x.id === ev.item.id)) customTodos.unshift(ev.item);
+                }
+              }
+            } catch (_) {}
           }
+          localStorage.setItem(DONE_KEY, JSON.stringify(doneMap));
+          localStorage.setItem(CUSTOM_KEY, JSON.stringify(customTodos));
+          updateSyncBadge('🟢 双向实时同步已连通');
           renderAll();
         }
       } catch (e) {
         updateSyncBadge('○ 离线模式（联网自动同步）');
+      }
+      if (pendingQueue.length) {
+        await flushPendingQueue();
       }
     }
 
@@ -711,9 +723,10 @@
       localStorage.setItem(DONE_KEY, JSON.stringify(doneMap));
       renderAll();
       pushSyncToServer({
+        type: 'toggle',
         id,
+        done: nextVal,
         title: findItemTitle(id),
-        action: nextVal ? 'done' : 'undone',
       });
     }
 
@@ -999,7 +1012,7 @@
       localStorage.setItem(CUSTOM_KEY, JSON.stringify(customTodos));
       inp.value = '';
       renderTodos();
-      pushSyncToServer({ id: newItem.id, title: val, action: 'add' });
+      pushSyncToServer({ type: 'add', item: newItem });
     });
 
     document.getElementById('prevMonth').addEventListener('click', () => {
