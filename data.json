@@ -1,6 +1,6 @@
 {
   "version": 3,
-  "generatedAt": "2026-12-23 23:58:09",
+  "generatedAt": "2026-12-24 00:58:14",
   "syncUrl": "https://ntfy.sh/life-sync-019b8c7c9679a133b9b7005f",
   "serverState": {
     "doneMap": {
@@ -12,14 +12,14 @@
     "updatedAt": "2026-12-15 21:36:38",
     "lastMsgTs": 1797341797
   },
-  "today": "2026-12-23",
-  "tomorrow": "2026-12-24",
-  "dayAfter": "2026-12-25",
+  "today": "2026-12-24",
+  "tomorrow": "2026-12-25",
+  "dayAfter": "2026-12-26",
   "urgentNow": [],
   "dayPlans": {
     "2026-12-31": [
       {
-        "id": "cal-2026-12-31-72879",
+        "id": "cal-2026-12-31-13980",
         "date": "2026-12-31",
         "displayTime": "1-8节（第17周周四-周五）",
         "startHour": 9.0,
@@ -139,7 +139,7 @@
         "projectTitle": "1 月期末考复习：《中国电影史》（01-07）、《艺术概论》（01-08）&《视听语言》"
       },
       {
-        "id": "cal-2027-01-04-61615",
+        "id": "cal-2027-01-04-13266",
         "date": "2027-01-04",
         "displayTime": "22:00",
         "startHour": 22.0,
@@ -171,7 +171,7 @@
     ],
     "2027-01-07": [
       {
-        "id": "cal-2027-01-07-47145",
+        "id": "cal-2027-01-07-61272",
         "date": "2027-01-07",
         "displayTime": "13:30-15:30",
         "startHour": 13.5,
@@ -201,7 +201,7 @@
     ],
     "2027-01-08": [
       {
-        "id": "cal-2027-01-08-97554",
+        "id": "cal-2027-01-08-45074",
         "date": "2027-01-08",
         "displayTime": "下午（待教务具体时段与教室通知）",
         "startHour": 9.0,
@@ -217,7 +217,7 @@
     ],
     "2027-01-11": [
       {
-        "id": "cal-2027-01-11-62583",
+        "id": "cal-2027-01-11-32359",
         "date": "2027-01-11",
         "displayTime": "08:00-10:00",
         "startHour": 8.0,
@@ -237,7 +237,7 @@
       "id": "proj-sixiu-exam",
       "title": "《思想道德与法治》期末考（学习通 90 分钟）",
       "deadline": "2026-12-16 08:20",
-      "daysLeft": -7,
+      "daysLeft": -8,
       "priority": "P0",
       "category": "study",
       "summary": "12-16 周三 08:20-09:50 学习通线上考（与思政课重合），考得较细，需提前更新学习通 App。",
@@ -274,7 +274,7 @@
       "id": "proj-poem-storyboard",
       "title": "古诗原创小故事 + 梗概 + 分镜头脚本（人机共创填表）",
       "deadline": "2026-12-16 22:00",
-      "daysLeft": -7,
+      "daysLeft": -8,
       "priority": "P0",
       "category": "study",
       "summary": "原截止 12-26，但 12-17~30 封闭军训禁带电脑，必须前移至 12-16 入营前完成并按 homework/空白-分镜头稿本.docx 提交。",
@@ -311,7 +311,7 @@
       "id": "proj-military-prep",
       "title": "14 天封闭军训入营准备（梅州兴宁岭南基地 12-17~30）",
       "deadline": "2026-12-17 06:30",
-      "daysLeft": -6,
+      "daysLeft": -7,
       "priority": "P0",
       "category": "campus",
       "summary": "军训服已买齐。禁带电脑平板和大功率电器，白天操课与 22:30 熄灯后禁手机；重点备齐贴身衣物、黑长袜、保暖衣与鼻炎喷雾。",
@@ -340,7 +340,7 @@
       "id": "proj-weiguang-film",
       "title": "《微光引路》参赛短片 1080p 终版交付",
       "deadline": "2026-12-19 22:20",
-      "daysLeft": -4,
+      "daysLeft": -5,
       "priority": "P0",
       "category": "business",
       "summary": "12-20 硬死线。12-16 入营前锁定 70%+，12-17~19 军训每晚 21:05 推手机连戏审片包（21:10-22:20 快审），12-19 晚关单。",
@@ -393,7 +393,7 @@
       "id": "proj-google-ultra",
       "title": "Google AI Ultra 20TB 续费确认",
       "deadline": "2026-12-20 23:59",
-      "daysLeft": -3,
+      "daysLeft": -4,
       "priority": "P0",
       "category": "business",
       "summary": "12-20 到期必须续费（军训期内），出发前先核卡余额，12-18/19 晚熄灯前确认扣款。",
@@ -422,7 +422,7 @@
       "id": "proj-sunshine-run",
       "title": "阳光健康跑（碰一碰）补齐最后 5 次（当前 22/27）",
       "deadline": "2027-01-04 22:00",
-      "daysLeft": 12,
+      "daysLeft": 11,
       "priority": "P0",
       "category": "campus",
       "summary": "军训前尽量抢跑 2 次（22→24），12-31 返校后连跑 3 次凑齐 27/27，留出 01-03~04 防雨缓冲。",
@@ -475,7 +475,7 @@
       "id": "proj-finals-jan",
       "title": "1 月期末考复习：《中国电影史》（01-07）、《艺术概论》（01-08）&《视听语言》",
       "deadline": "2027-01-08 14:00",
-      "daysLeft": 16,
+      "daysLeft": 15,
       "priority": "P0",
       "category": "study",
       "summary": "《中国电影史》已定 2027-01-07 13:30-15:30 唯实楼 203；《艺术概论》已定 2027-01-08 下午（具体时段与教室待教务通知），两天连考；军训返校后（12-31 起）集中背诵与刷题。",
