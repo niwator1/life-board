@@ -1,6 +1,6 @@
 {
   "version": 3,
-  "generatedAt": "2026-12-24 23:59:58",
+  "generatedAt": "2026-12-25 01:00:02",
   "syncUrl": "https://ntfy.sh/life-sync-019b8c7c9679a133b9b7005f",
   "serverState": {
     "doneMap": {
@@ -12,14 +12,14 @@
     "updatedAt": "2026-12-15 21:36:38",
     "lastMsgTs": 1797341797
   },
-  "today": "2026-12-24",
-  "tomorrow": "2026-12-25",
-  "dayAfter": "2026-12-26",
+  "today": "2026-12-25",
+  "tomorrow": "2026-12-26",
+  "dayAfter": "2026-12-27",
   "urgentNow": [],
   "dayPlans": {
     "2026-12-31": [
       {
-        "id": "cal-2026-12-31-47745",
+        "id": "cal-2026-12-31-3813",
         "date": "2026-12-31",
         "displayTime": "1-8节（第17周周四-周五）",
         "startHour": 9.0,
@@ -167,7 +167,7 @@
         "projectTitle": "1 月期末考冲刺：《军事理论》《中国电影史》《艺术概论》《大学英语Ⅰ》"
       },
       {
-        "id": "cal-2027-01-04-13031",
+        "id": "cal-2027-01-04-9125",
         "date": "2027-01-04",
         "displayTime": "22:00",
         "startHour": 22.0,
@@ -215,7 +215,7 @@
     ],
     "2027-01-07": [
       {
-        "id": "cal-2027-01-07-47559",
+        "id": "cal-2027-01-07-71222",
         "date": "2027-01-07",
         "displayTime": "13:30-15:30",
         "startHour": 13.5,
@@ -245,7 +245,7 @@
     ],
     "2027-01-08": [
       {
-        "id": "cal-2027-01-08-70718",
+        "id": "cal-2027-01-08-50417",
         "date": "2027-01-08",
         "displayTime": "下午（待教务具体时段与教室通知）",
         "startHour": 9.0,
@@ -275,7 +275,7 @@
         "projectTitle": "1 月期末考冲刺：《军事理论》《中国电影史》《艺术概论》《大学英语Ⅰ》"
       },
       {
-        "id": "cal-2027-01-11-15958",
+        "id": "cal-2027-01-11-23505",
         "date": "2027-01-11",
         "displayTime": "08:00-10:00",
         "startHour": 8.0,
@@ -295,7 +295,7 @@
       "id": "proj-sixiu-exam",
       "title": "《思想道德与法治》期末考（学习通 90 分钟）",
       "deadline": "2026-12-16 08:20",
-      "daysLeft": -8,
+      "daysLeft": -9,
       "priority": "P0",
       "category": "study",
       "summary": "12-16 周三 08:20-09:50 学习通线上考（与思政课重合），考得较细，需提前更新学习通 App。",
@@ -332,7 +332,7 @@
       "id": "proj-poem-storyboard",
       "title": "古诗原创小故事 + 梗概 + 分镜头脚本（人机共创填表）",
       "deadline": "2026-12-16 22:00",
-      "daysLeft": -8,
+      "daysLeft": -9,
       "priority": "P0",
       "category": "study",
       "summary": "原截止 12-26，但 12-17~30 封闭军训禁带电脑，必须前移至 12-16 入营前完成并按 homework/空白-分镜头稿本.docx 提交。",
@@ -369,7 +369,7 @@
       "id": "proj-military-prep",
       "title": "14 天封闭军训入营准备（梅州兴宁岭南基地 12-17~30）",
       "deadline": "2026-12-17 06:30",
-      "daysLeft": -7,
+      "daysLeft": -8,
       "priority": "P0",
       "category": "campus",
       "summary": "军训服已买齐。禁带电脑平板和大功率电器，白天操课与 22:30 熄灯后禁手机；重点备齐贴身衣物、黑长袜、保暖衣与鼻炎喷雾。",
@@ -398,7 +398,7 @@
       "id": "proj-weiguang-film",
       "title": "《微光引路》参赛短片 1080p 终版交付",
       "deadline": "2026-12-19 22:20",
-      "daysLeft": -5,
+      "daysLeft": -6,
       "priority": "P0",
       "category": "business",
       "summary": "12-20 硬死线。12-16 入营前锁定 70%+，12-17~19 军训每晚 21:05 推手机连戏审片包（21:10-22:20 快审），12-19 晚关单。",
@@ -451,7 +451,7 @@
       "id": "proj-google-ultra",
       "title": "Google AI Ultra 20TB 续费确认",
       "deadline": "2026-12-20 23:59",
-      "daysLeft": -4,
+      "daysLeft": -5,
       "priority": "P0",
       "category": "business",
       "summary": "12-20 到期必须续费（军训期内），出发前先核卡余额，12-18/19 晚熄灯前确认扣款。",
@@ -480,7 +480,7 @@
       "id": "proj-sunshine-run",
       "title": "阳光健康跑（碰一碰）补齐最后 5 次（当前 22/27）",
       "deadline": "2027-01-04 22:00",
-      "daysLeft": 11,
+      "daysLeft": 10,
       "priority": "P0",
       "category": "campus",
       "summary": "军训前尽量抢跑 2 次（22→24），12-31 返校后连跑 3 次凑齐 27/27，留出 01-03~04 防雨缓冲。",
@@ -533,7 +533,7 @@
       "id": "proj-finals-jan",
       "title": "1 月期末考冲刺：《军事理论》《中国电影史》《艺术概论》《大学英语Ⅰ》",
       "deadline": "2027-01-11 08:00",
-      "daysLeft": 18,
+      "daysLeft": 17,
       "priority": "P0",
       "category": "study",
       "summary": "12-31 返校后依次推进：英语机房模拟 + 军事理论练习群（12-31）、军事理论正式考（建议 01-05/06 错峰考完，文传码 Y83CTXXB）、中国电影史（01-07 13:30 唯实203）、艺术概论（01-08 下午）、大学英语Ⅰ机考（01-11 08:00 厚德楼508 自备电脑耳机+双证）。",
