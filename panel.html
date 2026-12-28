@@ -10,6 +10,9 @@
     .title { font-size:16px; font-weight:700; margin-bottom:8px; }
     .sub { font-size:13px; color:#64748B; line-height:1.5; }
     .btn { margin-top:14px; display:inline-block; background:#1E3A8A; color:#fff; border:none; border-radius:10px; padding:10px 18px; font-size:14px; font-weight:600; cursor:pointer; }
+    .quick-card { margin-top:16px; display:block; text-decoration:none; background:#FFF7ED; border:1px solid #FDBA74; border-radius:12px; padding:12px 14px; text-align:left; color:#9A3412; }
+    .quick-card-title { font-size:14px; font-weight:700; }
+    .quick-card-sub { font-size:12px; color:#C2410C; margin-top:3px; }
   </style>
 </head>
 <body>
@@ -17,6 +20,10 @@
     <div class="title" id="t">正在连接实时面板…</div>
     <div class="sub" id="s">自动获取最新安全通道，避免旧隧道缓存断连</div>
     <button class="btn" id="b" style="display:none" onclick="go()">重新连接</button>
+    <a class="quick-card" href="./videos.html">
+      <div class="quick-card-title">📊 视频双表底座</div>
+      <div class="quick-card-sub">泛视频详情总表 × 已拉原片深度拆解与逐字稿（手机端直接筛选）</div>
+    </a>
   </div>
   <script>
     const qs = new URLSearchParams(location.search);
@@ -25,6 +32,10 @@
     async function go() {
       document.getElementById("b").style.display = "none";
       document.getElementById("t").textContent = "正在连接实时面板…";
+      if (role === "videos") {
+        location.replace("./videos.html");
+        return;
+      }
       if (role === "storyteller") {
         location.replace("./ebook.html");
         return;
