@@ -84,9 +84,12 @@
       right: 0;
       bottom: calc(var(--bar-h) + env(safe-area-inset-bottom, 0px));
       overflow: hidden;
-      perspective: 1350px;
-      perspective-origin: 50% 50%;
+      perspective: 1600px;
+      perspective-origin: 50% 46%;
       background: #E5DDD0;
+      /* vertical reading scroll stays native; horizontal swipes belong to the page turn
+         (stops the browser from firing touchcancel mid-flip and stranding the sheet) */
+      touch-action: pan-y;
     }
     .page-layer {
       position: absolute;
@@ -103,37 +106,58 @@
     .page-layer.is-active { z-index: 20; }
     .page-layer.is-turning {
       z-index: 30;
-      will-change: transform;
-      box-shadow:
-        18px 0 36px rgba(28, 25, 23, 0.28),
-        4px 0 10px rgba(28, 25, 23, 0.16);
+      will-change: transform, opacity;
+      box-shadow: 0 8px 24px -10px rgba(28, 25, 23, 0.22);
     }
-    /* Paper spine crease + page curl sheen on turning sheet */
+    /* Paper curl band riding the lifting edge (replaces the whole-page blackout) */
     .page-layer.is-turning::after {
       content: "";
       position: fixed;
       top: 0;
       right: 0;
-      width: 46px;
-      height: 100%;
+      bottom: 0;
+      width: 22%;
       pointer-events: none;
       background: linear-gradient(
-        to left,
-        rgba(28, 25, 23, 0.18) 0%,
-        rgba(255, 255, 255, 0.65) 26%,
-        rgba(28, 25, 23, 0.08) 58%,
+        256deg,
+        rgba(28, 25, 23, 0.15) 0%,
+        rgba(28, 25, 23, 0.04) 12%,
+        rgba(255, 255, 255, 0.70) 32%,
+        rgba(28, 25, 23, 0.09) 60%,
         rgba(28, 25, 23, 0) 100%
       );
     }
+    /* 1.5px fold highlight + 6px inner shadow = paper thickness at the crease */
+    .page-layer.is-turning::before {
+      content: "";
+      position: fixed;
+      top: 0;
+      right: 0;
+      bottom: 0;
+      width: 1.5px;
+      pointer-events: none;
+      background: linear-gradient(to bottom, rgba(255, 255, 255, 0.88), rgba(255, 255, 255, 0.42));
+      box-shadow: -6px 0 8px -3px rgba(28, 25, 23, 0.22);
+    }
+    /* Hinge shadow that falls on the page underneath — a narrow strip, never a full-page darkening */
     .under-shade {
       position: absolute;
-      inset: 0;
-      z-index: 15;
+      top: 0;
+      bottom: 0;
+      left: 0;
+      width: 20%;
+      z-index: 22;
       pointer-events: none;
-      background: linear-gradient(to right, rgba(28, 25, 23, 0.34) 0%, rgba(28, 25, 23, 0.14) 45%, rgba(28, 25, 23, 0.02) 100%);
+      background: linear-gradient(to right, rgba(28, 25, 23, 0.34) 0%, rgba(28, 25, 23, 0.12) 52%, rgba(28, 25, 23, 0) 100%);
       opacity: 0;
-      will-change: opacity;
     }
+    /* Third sheet, used only when paging backwards: the page under the finger keeps its DOM untouched */
+    .page-layer.is-sheet {
+      z-index: 25;
+      pointer-events: none;
+      visibility: hidden;
+    }
+    .page-layer.is-sheet.is-turning { visibility: visible; }
 
     .page-inner {
       max-width: 680px;
@@ -391,6 +415,7 @@
     <div class="page-layer is-under" id="pageUnder"><div class="page-inner" id="underInner"></div></div>
     <div class="under-shade" id="underShade"></div>
     <div class="page-layer is-active" id="pageActive"><div class="page-inner" id="activeInner"><div class="empty">正在翻开概念词典…</div></div></div>
+    <div class="page-layer is-sheet" id="pageSheet"><div class="page-inner" id="sheetInner"></div></div>
   </div>
 
   <div class="bottom-bar">
@@ -482,6 +507,8 @@
     const activeInner = document.getElementById("activeInner");
     const underInner = document.getElementById("underInner");
     const underShade = document.getElementById("underShade");
+    const sheetLayer = document.getElementById("pageSheet");
+    const sheetInner = document.getElementById("sheetInner");
 
     function esc(s) {
       return String(s || "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
@@ -665,12 +692,18 @@
     function resetLayers() {
       activeLayer.style.transition = "";
       activeLayer.style.transform = "";
+      activeLayer.style.opacity = "1";
       activeLayer.className = "page-layer is-active";
       underLayer.style.transition = "";
       underLayer.style.transform = "";
       underLayer.className = "page-layer is-under";
       underShade.style.transition = "";
       underShade.style.opacity = "0";
+      sheetLayer.style.transition = "";
+      sheetLayer.style.transform = "";
+      sheetLayer.style.opacity = "";
+      sheetLayer.className = "page-layer is-sheet";
+      flipLayer = null;
       isAnimating = false;
     }
 
@@ -682,7 +715,53 @@
       syncChrome();
     }
 
-    /* Realistic 3D Spine Page-Flip Animation (Button or Jump) */
+    /* ---- Page-flip motion model (real paper turn, gentle on the eyes) -------
+       0°   flat / at rest
+       -34° sheet lifted, body text still readable (end of the long readable phase)
+       -90° sheet edge-on, projected width 0 = it has left the book
+       The readable phase is timed long and shallow; the remaining 56° whips away
+       in ~110ms with the text already faded out, so the eye never chases a big
+       blurry sheet across the screen. No whole-page darkening, no scale jitter
+       on the page underneath. ------------------------------------------------- */
+    const FLIP_LIFT_DEG = 34;
+    const FLIP_END_DEG = 90;
+    const FLIP_OUT_MS = 110;
+    const FLIP_EASE = "cubic-bezier(0.22, 0.61, 0.36, 1)";
+    const FLIP_SETTLE_EASE = "cubic-bezier(0.3, 0.7, 0.3, 1)";
+
+    function flipStateAt(p) {
+      const t = Math.min(1, Math.max(0, p));
+      /* 1) lift + read: 0 -> -34°, sheet opaque, hinge shadow builds */
+      if (t <= 0.55) {
+        const k = t / 0.55;
+        return { deg: -FLIP_LIFT_DEG * k, alpha: 1, hinge: 0.34 * k };
+      }
+      /* 2) sweep away: -34 -> -74°, still opaque so the eye follows a solid sheet */
+      if (t <= 0.85) {
+        const k = (t - 0.55) / 0.30;
+        return { deg: -FLIP_LIFT_DEG - 40 * k, alpha: 1, hinge: 0.34 * (1 - 0.6 * k) };
+      }
+      /* 3) only now fade: -74 -> -90°, by which point the sheet is a thin sliver */
+      const k = (t - 0.85) / 0.15;
+      return { deg: -74 - (FLIP_END_DEG - 74) * k, alpha: 1 - k, hinge: 0.136 * (1 - k) };
+    }
+    let flipLayer = activeLayer;
+    function paintFlip(s) {
+      const layer = flipLayer || activeLayer;
+      layer.style.transform = `rotateY(${s.deg}deg)`;
+      layer.style.opacity = String(s.alpha);
+      underShade.style.opacity = String(s.hinge);
+    }
+    function prepareFlip(layer) {
+      flipLayer = layer || activeLayer;
+      flipLayer.className = flipLayer === activeLayer ? "page-layer is-turning" : "page-layer is-sheet is-turning";
+      flipLayer.style.transition = "none";
+      underLayer.style.transition = "none";
+      underLayer.style.transform = "";
+      underShade.style.transition = "none";
+    }
+
+    /* Real page turn (button, jump or history) */
     function turnToPageAnimated(targetPage, pushHistory = false) {
       if (!DATA || isAnimating) return;
       const nextP = Math.max(1, Math.min(DATA.total_pages, targetPage));
@@ -693,66 +772,68 @@
       }
       isAnimating = true;
       haptic();
-      const goingNext = nextP > currentPage;
 
-      if (goingNext) {
+      if (nextP > currentPage) {
         underInner.innerHTML = buildPageHtml(nextP);
         underLayer.scrollTop = 0;
-        underLayer.style.transition = "none";
-        underLayer.style.transform = "scale(0.988)";
-        underShade.style.transition = "none";
-        underShade.style.opacity = "0.9";
-
-        activeLayer.className = "page-layer is-turning";
-        activeLayer.style.transition = "none";
+        prepareFlip(activeLayer);
+        activeLayer.style.opacity = "1";
         activeLayer.style.transform = "rotateY(0deg)";
+        underShade.style.opacity = "0";
         void activeLayer.offsetWidth;
 
-        const dur = "420ms cubic-bezier(0.25, 0.82, 0.25, 1)";
-        activeLayer.style.transition = `transform ${dur}`;
-        underLayer.style.transition = `transform ${dur}`;
-        underShade.style.transition = `opacity ${dur}`;
-
-        activeLayer.style.transform = "rotateY(-88deg)";
-        underLayer.style.transform = "scale(1)";
-        underShade.style.opacity = "0";
+        /* readable lift */
+        activeLayer.style.transition = `transform 150ms ${FLIP_EASE}`;
+        underShade.style.transition = `opacity 150ms ${FLIP_EASE}`;
+        activeLayer.style.transform = `rotateY(-${FLIP_LIFT_DEG}deg)`;
+        underShade.style.opacity = "0.34";
 
         setTimeout(() => {
-          currentPage = nextP;
-          activeInner.innerHTML = underInner.innerHTML;
-          activeLayer.scrollTop = 0;
-          resetLayers();
-          syncChrome();
-        }, 430);
+          /* sheet leaves the book: solid sheet sweeps to edge-on, text fades only at the thin end */
+          activeLayer.style.transition = `transform ${FLIP_OUT_MS}ms cubic-bezier(0.5, 0.05, 0.7, 0.15), opacity 70ms linear 70ms`;
+          underShade.style.transition = `opacity ${FLIP_OUT_MS}ms linear`;
+          activeLayer.style.transform = `rotateY(-${FLIP_END_DEG}deg)`;
+          activeLayer.style.opacity = "0";
+          underShade.style.opacity = "0";
+          setTimeout(() => {
+            currentPage = nextP;
+            activeInner.innerHTML = underInner.innerHTML;
+            activeLayer.scrollTop = 0;
+            resetLayers();
+            syncChrome();
+          }, FLIP_OUT_MS + 10);
+        }, 155);
       } else {
-        underInner.innerHTML = activeInner.innerHTML;
-        underLayer.scrollTop = activeLayer.scrollTop;
-        underLayer.style.transition = "none";
-        underLayer.style.transform = "scale(1)";
-        underShade.style.transition = "none";
+        /* the page on screen keeps its DOM and scroll untouched; the previous page
+           rides in on its own sheet above it (rebuilding under the finger would
+           cancel the running touch gesture) */
+        sheetInner.innerHTML = buildPageHtml(nextP);
+        prepareFlip(sheetLayer);
+        sheetLayer.style.transform = `rotateY(-${FLIP_END_DEG}deg)`;
+        sheetLayer.style.opacity = "0";
         underShade.style.opacity = "0";
+        void sheetLayer.offsetWidth;
 
-        activeInner.innerHTML = buildPageHtml(nextP);
-        activeLayer.scrollTop = 0;
-        activeLayer.className = "page-layer is-turning";
-        activeLayer.style.transition = "none";
-        activeLayer.style.transform = "rotateY(-88deg)";
-        void activeLayer.offsetWidth;
-
-        const dur = "420ms cubic-bezier(0.25, 0.82, 0.25, 1)";
-        activeLayer.style.transition = `transform ${dur}`;
-        underLayer.style.transition = `transform ${dur}`;
-        underShade.style.transition = `opacity ${dur}`;
-
-        activeLayer.style.transform = "rotateY(0deg)";
-        underLayer.style.transform = "scale(0.988)";
-        underShade.style.opacity = "0.85";
+        sheetLayer.style.transition = `transform ${FLIP_OUT_MS}ms cubic-bezier(0.2, 0.6, 0.35, 1), opacity 70ms linear 40ms`;
+        underShade.style.transition = `opacity ${FLIP_OUT_MS}ms linear`;
+        sheetLayer.style.transform = `rotateY(-${FLIP_LIFT_DEG}deg)`;
+        sheetLayer.style.opacity = "1";
+        underShade.style.opacity = "0.34";
 
         setTimeout(() => {
-          currentPage = nextP;
-          resetLayers();
-          syncChrome();
-        }, 430);
+          /* the sheet lays back down over the page underneath */
+          sheetLayer.style.transition = `transform 150ms ${FLIP_EASE}`;
+          underShade.style.transition = `opacity 150ms ${FLIP_EASE}`;
+          sheetLayer.style.transform = "rotateY(0deg)";
+          underShade.style.opacity = "0";
+          setTimeout(() => {
+            currentPage = nextP;
+            activeInner.innerHTML = sheetInner.innerHTML;
+            activeLayer.scrollTop = 0;
+            resetLayers();
+            syncChrome();
+          }, 160);
+        }, FLIP_OUT_MS + 5);
       }
     }
 
@@ -826,35 +907,16 @@
         if (wantDir === 1) {
           underInner.innerHTML = buildPageHtml(targetP);
           underLayer.scrollTop = 0;
-          activeLayer.className = "page-layer is-turning";
-          activeLayer.style.transition = "none";
-          underLayer.style.transition = "none";
-          underShade.style.transition = "none";
+          prepareFlip(activeLayer);
         } else {
-          underInner.innerHTML = activeInner.innerHTML;
-          underLayer.scrollTop = activeLayer.scrollTop;
-          activeInner.innerHTML = buildPageHtml(targetP);
-          activeLayer.scrollTop = 0;
-          activeLayer.className = "page-layer is-turning";
-          activeLayer.style.transition = "none";
-          underLayer.style.transition = "none";
-          underShade.style.transition = "none";
+          sheetInner.innerHTML = buildPageHtml(targetP);
+          prepareFlip(sheetLayer);
         }
       }
 
-      if (drag.dir === 1) {
-        const progress = Math.min(1, Math.max(0, -dx / (w * 0.85)));
-        const deg = -(progress * 88);
-        activeLayer.style.transform = `rotateY(${deg}deg)`;
-        underLayer.style.transform = `scale(${0.988 + 0.012 * progress})`;
-        underShade.style.opacity = String(0.9 * (1 - progress));
-      } else {
-        const progress = Math.min(1, Math.max(0, dx / (w * 0.85)));
-        const deg = -88 * (1 - progress);
-        activeLayer.style.transform = `rotateY(${deg}deg)`;
-        underLayer.style.transform = `scale(${1 - 0.012 * progress})`;
-        underShade.style.opacity = String(0.85 * progress);
-      }
+      /* the finger drives the fold: readable lift first, then the edge-on tail */
+      const travel = Math.min(1, Math.max(0, Math.abs(dx) / (w * 0.75)));
+      paintFlip(flipStateAt(drag.dir === 1 ? travel : 1 - travel));
     }, { passive: false });
 
     function finishDrag() {
@@ -868,51 +930,49 @@
       const dt = Math.max(1, Date.now() - d.startTime);
       const velocity = Math.abs(d.dx) / dt;
       const commit = Math.abs(d.dx) > w * 0.18 || (velocity > 0.32 && Math.abs(d.dx) > 26);
-      const dur = "300ms cubic-bezier(0.25, 0.82, 0.25, 1)";
 
-      activeLayer.style.transition = `transform ${dur}`;
-      underLayer.style.transition = `transform ${dur}`;
-      underShade.style.transition = `opacity ${dur}`;
+      const settle = (deg, alpha, hinge, ms, done) => {
+        const layer = flipLayer || activeLayer;
+        /* leaving the book: keep the sheet solid through the sweep, fade only at the thin end */
+        const out = deg < -40;
+        const opMs = out ? Math.round(ms * 0.6) : ms;
+        const opDelay = out ? Math.round(ms * 0.4) : 0;
+        const ease = out ? "cubic-bezier(0.5, 0.05, 0.7, 0.15)" : FLIP_SETTLE_EASE;
+        layer.style.transition = `transform ${ms}ms ${ease}, opacity ${opMs}ms linear ${opDelay}ms`;
+        underShade.style.transition = `opacity ${ms}ms ${ease}`;
+        layer.style.transform = `rotateY(${deg}deg)`;
+        layer.style.opacity = String(alpha);
+        underShade.style.opacity = String(hinge);
+        setTimeout(done, ms + 10);
+      };
 
       if (d.dir === 1) {
         if (commit) {
           haptic();
-          activeLayer.style.transform = "rotateY(-88deg)";
-          underLayer.style.transform = "scale(1)";
-          underShade.style.opacity = "0";
-          setTimeout(() => {
+          const s = flipStateAt(1);
+          settle(s.deg, s.alpha, s.hinge, 200, () => {
             currentPage += 1;
             activeInner.innerHTML = underInner.innerHTML;
             activeLayer.scrollTop = 0;
             resetLayers();
             syncChrome();
-          }, 310);
+          });
         } else {
-          activeLayer.style.transform = "rotateY(0deg)";
-          underLayer.style.transform = "scale(0.988)";
-          underShade.style.opacity = "0.9";
-          setTimeout(() => resetLayers(), 310);
+          settle(0, 1, 0, 220, () => resetLayers());
         }
       } else {
         if (commit) {
           haptic();
-          activeLayer.style.transform = "rotateY(0deg)";
-          underLayer.style.transform = "scale(0.988)";
-          underShade.style.opacity = "0.85";
-          setTimeout(() => {
+          settle(0, 1, 0, 200, () => {
             currentPage -= 1;
+            activeInner.innerHTML = sheetInner.innerHTML;
+            activeLayer.scrollTop = 0;
             resetLayers();
             syncChrome();
-          }, 310);
+          });
         } else {
-          activeLayer.style.transform = "rotateY(-88deg)";
-          underLayer.style.transform = "scale(1)";
-          underShade.style.opacity = "0";
-          setTimeout(() => {
-            activeInner.innerHTML = underInner.innerHTML;
-            activeLayer.scrollTop = underLayer.scrollTop;
-            resetLayers();
-          }, 310);
+          const s = flipStateAt(1);
+          settle(s.deg, s.alpha, s.hinge, 220, () => resetLayers());
         }
       }
     }
