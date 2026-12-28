@@ -1,0 +1,1132 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>概念词典</title>
+  <style>
+    :root {
+      --bg: #F4EFE6;
+      --paper: #FFFDF8;
+      --card: #FFFFFF;
+      --text: #1C1917;
+      --sub: #57534E;
+      --muted: #78716C;
+      --border: #E5DEC9;
+      --accent: #1E3A8A;
+      --accent-soft: #EFF6FF;
+      --accent-border: #BFDBFE;
+      --self-bg: #ECFDF5;
+      --self-fg: #065F46;
+      --self-bd: #A7F3D0;
+      --aud-bg: #EEF2FF;
+      --aud-fg: #3730A3;
+      --aud-bd: #C7D2FE;
+      --red-bg: #FEF2F2;
+      --red-fg: #991B1B;
+      --red-bd: #FECACA;
+      --bar-h: 56px;
+      --hdr-h: 48px;
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Noto Sans CJK SC", sans-serif;
+      font-size: 14px;
+      line-height: 1.62;
+    }
+
+    /* Fixed Top Book Header */
+    .header {
+      position: fixed;
+      top: 0; left: 0; right: 0;
+      height: var(--hdr-h);
+      z-index: 60;
+      background: rgba(244, 239, 230, 0.94);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+      padding: 0 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .brand { display: flex; align-items: baseline; gap: 7px; min-width: 0; cursor: pointer; }
+    .brand h1 { margin: 0; font-size: 16.5px; font-weight: 800; letter-spacing: -0.2px; white-space: nowrap; }
+    .brand-sub { font-size: 11.5px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .hdr-actions { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
+    .hdr-btn {
+      border: 1px solid var(--border);
+      background: var(--paper);
+      color: var(--text);
+      border-radius: 99px;
+      padding: 5px 10px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+    .hdr-btn:active { background: #EBE4D6; }
+
+    /* Real 3D Dual-Layer Book Viewport */
+    .book-viewport {
+      position: fixed;
+      top: var(--hdr-h);
+      left: 0;
+      right: 0;
+      bottom: calc(var(--bar-h) + env(safe-area-inset-bottom, 0px));
+      overflow: hidden;
+      perspective: 1350px;
+      perspective-origin: 50% 50%;
+      background: #E5DDD0;
+    }
+    .page-layer {
+      position: absolute;
+      inset: 0;
+      overflow-y: auto;
+      overflow-x: hidden;
+      -webkit-overflow-scrolling: touch;
+      background: var(--paper);
+      will-change: transform, box-shadow;
+      transform-origin: left center;
+      transform-style: preserve-3d;
+      backface-visibility: hidden;
+    }
+    .page-layer.is-under { z-index: 10; }
+    .page-layer.is-active { z-index: 20; }
+    .page-layer.is-turning {
+      z-index: 30;
+      box-shadow:
+        18px 0 36px rgba(28, 25, 23, 0.28),
+        4px 0 10px rgba(28, 25, 23, 0.16);
+    }
+    /* Paper spine crease + page curl sheen on turning sheet */
+    .page-layer.is-turning::after {
+      content: "";
+      position: fixed;
+      top: 0;
+      right: 0;
+      width: 46px;
+      height: 100%;
+      pointer-events: none;
+      background: linear-gradient(
+        to left,
+        rgba(28, 25, 23, 0.18) 0%,
+        rgba(255, 255, 255, 0.65) 26%,
+        rgba(28, 25, 23, 0.08) 58%,
+        rgba(28, 25, 23, 0) 100%
+      );
+    }
+    .under-shade {
+      position: absolute;
+      inset: 0;
+      z-index: 15;
+      pointer-events: none;
+      background: linear-gradient(to right, rgba(28, 25, 23, 0.34) 0%, rgba(28, 25, 23, 0.14) 45%, rgba(28, 25, 23, 0.02) 100%);
+      opacity: 0;
+      will-change: opacity;
+    }
+
+    .page-inner {
+      max-width: 680px;
+      margin: 0 auto;
+      padding: 14px 14px 28px;
+      min-height: 100%;
+      background:
+        linear-gradient(to right, rgba(120, 113, 108, 0.06) 0px, rgba(120, 113, 108, 0) 10px),
+        var(--paper);
+    }
+
+    /* Fixed Bottom E-Book Pager Bar */
+    .bottom-bar {
+      position: fixed;
+      left: 0; right: 0; bottom: 0;
+      z-index: 60;
+      background: rgba(255, 253, 248, 0.96);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border-top: 1px solid var(--border);
+      padding: 7px 12px calc(7px + env(safe-area-inset-bottom, 0px));
+    }
+    .bottom-inner {
+      max-width: 680px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: 92px 1fr 92px;
+      align-items: center;
+      gap: 8px;
+    }
+    .nav-btn {
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--text);
+      border-radius: 10px;
+      height: 38px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      white-space: nowrap;
+    }
+    .nav-btn:active:not(:disabled) { background: var(--accent-soft); border-color: var(--accent-border); color: var(--accent); }
+    .nav-btn:disabled { opacity: 0.35; cursor: not-allowed; }
+    .page-meter {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      cursor: pointer;
+      padding: 3px 6px;
+      border-radius: 10px;
+    }
+    .page-meter:active { background: #EFE9DD; }
+    .page-meter-text { font-size: 12.5px; font-weight: 800; color: var(--text); white-space: nowrap; }
+    .page-meter-track { width: 100%; max-width: 150px; height: 4px; border-radius: 99px; background: #E5DEC9; overflow: hidden; }
+    .page-meter-fill { height: 100%; background: var(--accent); border-radius: 99px; transition: width 0.2s ease; }
+
+    /* Page 1: Book Front / Home */
+    .cover-banner {
+      background: linear-gradient(135deg, #1E293B 0%, #1E3A8A 100%);
+      color: #FFFFFF;
+      border-radius: 12px;
+      padding: 15px 15px 14px;
+      margin-bottom: 13px;
+    }
+    .cover-kicker { font-size: 11px; letter-spacing: 0.5px; opacity: 0.82; margin-bottom: 4px; }
+    .cover-title { font-size: 20px; font-weight: 800; line-height: 1.25; margin: 0 0 6px; }
+    .cover-desc { font-size: 12.2px; opacity: 0.88; margin: 0 0 12px; }
+    .cover-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+    .cover-cta {
+      border: none;
+      background: #FFFFFF;
+      color: #1E3A8A;
+      border-radius: 9px;
+      padding: 7px 13px;
+      font-size: 12.5px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .cover-cta.ghost {
+      background: rgba(255, 255, 255, 0.14);
+      color: #FFFFFF;
+      border: 1px solid rgba(255, 255, 255, 0.28);
+    }
+    .resume-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      background: var(--accent-soft);
+      border: 1px solid var(--accent-border);
+      color: var(--accent);
+      border-radius: 10px;
+      padding: 9px 12px;
+      margin-bottom: 12px;
+      cursor: pointer;
+      font-size: 12.5px;
+      font-weight: 700;
+    }
+
+    /* Typography & Cards */
+    .sec-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: 14px 0 8px; }
+    .sec-title { font-size: 13.8px; font-weight: 800; border-left: 3.5px solid var(--accent); padding-left: 8px; line-height: 1.25; }
+    .sec-sub { font-size: 11.5px; color: var(--muted); white-space: nowrap; }
+    .recent-list { display: flex; flex-direction: column; gap: 7px; }
+    .entry-card { background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 10px 12px; cursor: pointer; }
+    .entry-card:active { border-color: var(--accent); background: #FAFBFD; }
+    .ec-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 3px; }
+    .ec-title { font-size: 14.5px; font-weight: 800; color: var(--text); }
+    .page-badge {
+      flex-shrink: 0;
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--accent);
+      background: var(--accent-soft);
+      border: 1px solid var(--accent-border);
+      border-radius: 99px;
+      padding: 1.5px 8px;
+      white-space: nowrap;
+    }
+    .ec-desc {
+      font-size: 12.3px;
+      color: var(--sub);
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+      margin-bottom: 5px;
+    }
+    .ec-meta { display: flex; align-items: center; justify-content: space-between; gap: 6px; flex-wrap: wrap; font-size: 11px; color: var(--muted); }
+    .cat-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .cat-chip-card { background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 10px 11px; cursor: pointer; display: flex; flex-direction: column; gap: 3px; }
+    .cat-chip-name { font-size: 13.5px; font-weight: 800; color: var(--accent); }
+    .cat-chip-meta { font-size: 11px; color: var(--muted); }
+    .tags { display: flex; gap: 5px; flex-wrap: wrap; }
+    .tag { display: inline-block; font-size: 10.5px; font-weight: 700; padding: 1.5px 7px; border-radius: 99px; white-space: nowrap; }
+    .tag-aud { background: var(--aud-bg); color: var(--aud-fg); border: 1px solid var(--aud-bd); }
+    .tag-self { background: var(--self-bg); color: var(--self-fg); border: 1px solid var(--self-bd); }
+    .tag-cat { background: #F5F5F4; color: #44403C; border: 1px solid #E7E5E4; }
+
+    /* Concept Page */
+    .page-folio {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 11.5px;
+      color: var(--muted);
+      padding-bottom: 9px;
+      margin-bottom: 10px;
+      border-bottom: 1px dashed var(--border);
+    }
+    .hero-box { background: var(--card); border: 1.5px solid #292524; border-radius: 11px; padding: 13px 14px; margin-bottom: 12px; }
+    .hero-title { font-size: 21px; font-weight: 800; line-height: 1.25; margin: 6px 0 3px; }
+    .hero-en { font-size: 12px; color: var(--muted); margin-bottom: 8px; }
+    .hero-meta { font-size: 12px; color: var(--sub); border-top: 1px dashed var(--border); padding-top: 7px; display: flex; flex-direction: column; gap: 2.5px; }
+    .box { background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 11px 12px; margin-bottom: 9px; }
+    .boundary { margin-top: 8px; padding: 8px 10px; border-radius: 8px; background: #F6F4EE; font-size: 12px; color: var(--sub); }
+    .sense-item { background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 10px 12px; margin-bottom: 8px; }
+    .sense-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; margin-bottom: 4px; }
+    .sense-name { font-size: 13.8px; font-weight: 800; line-height: 1.35; }
+    .sense-mech { margin-top: 6px; padding-left: 9px; border-left: 2.5px solid #A8A29E; font-size: 12px; color: var(--sub); }
+    .src-item {
+      border-left: 3px solid var(--accent);
+      background: var(--card);
+      border-top: 1px solid var(--border);
+      border-right: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+      border-radius: 0 9px 9px 0;
+      padding: 9px 11px;
+      margin-bottom: 8px;
+    }
+    .src-label { font-size: 12.2px; font-weight: 700; color: var(--accent); margin-bottom: 3px; }
+    .src-detail { font-size: 12.6px; color: var(--sub); }
+    .app-p { margin: 0 0 6px; font-size: 13px; }
+    .pitfall { background: var(--red-bg); border: 1px solid var(--red-bd); color: var(--red-fg); border-radius: 8px; padding: 8px 10px; font-size: 12.3px; margin-top: 6px; }
+    .rel-row { display: flex; flex-wrap: wrap; gap: 6px; }
+    .step-link { font-size: 12px; font-weight: 600; color: var(--accent); background: var(--accent-soft); border: 1px solid var(--accent-border); border-radius: 8px; padding: 4px 9px; cursor: pointer; }
+    .swipe-hint { text-align: center; font-size: 11px; color: var(--muted); margin-top: 14px; padding-top: 10px; border-top: 1px dashed var(--border); }
+
+    /* Drawers */
+    .overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 90;
+      background: rgba(28, 25, 23, 0.42);
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+    }
+    .sheet {
+      width: 100%;
+      max-width: 680px;
+      max-height: 82vh;
+      background: var(--paper);
+      border-radius: 18px 18px 0 0;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      box-shadow: 0 -8px 28px rgba(0, 0, 0, 0.16);
+    }
+    .sheet-head { padding: 12px 14px 10px; border-bottom: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-shrink: 0; }
+    .sheet-title { font-size: 15px; font-weight: 800; }
+    .close-btn { border: 1px solid var(--border); background: var(--card); color: var(--text); border-radius: 99px; padding: 4px 11px; font-size: 12px; font-weight: 700; cursor: pointer; }
+    .sheet-body { padding: 12px 14px calc(18px + env(safe-area-inset-bottom, 0px)); overflow-y: auto; -webkit-overflow-scrolling: touch; }
+    .drawer-tabs { display: flex; gap: 6px; margin-bottom: 10px; }
+    .dtab { flex: 1; border: 1px solid var(--border); background: var(--card); color: var(--sub); border-radius: 9px; padding: 7px 6px; font-size: 12.5px; font-weight: 700; cursor: pointer; text-align: center; }
+    .dtab.active { background: var(--accent); color: #FFFFFF; border-color: var(--accent); }
+    .search-bar { display: flex; align-items: center; gap: 8px; background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 8px 11px; margin-bottom: 10px; }
+    .search-bar input { border: none; outline: none; background: transparent; width: 100%; font-size: 13.5px; color: var(--text); }
+    .filter-row { display: flex; gap: 6px; margin-bottom: 10px; overflow-x: auto; }
+    .pill { border: 1px solid var(--border); background: var(--card); color: var(--sub); border-radius: 99px; padding: 4px 10px; font-size: 11.5px; font-weight: 600; white-space: nowrap; cursor: pointer; }
+    .pill.active { background: var(--text); color: #FFFFFF; border-color: var(--text); }
+    .cat-box { background: var(--card); border: 1px solid var(--border); border-radius: 11px; padding: 10px 11px; margin-bottom: 10px; }
+    .cat-head { display: flex; align-items: baseline; justify-content: space-between; margin-bottom: 6px; padding-bottom: 5px; border-bottom: 1px solid #F3F1EC; }
+    .cat-name { font-size: 13.5px; font-weight: 800; color: var(--accent); }
+    .cat-count { font-size: 11px; color: var(--muted); }
+    .toc-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 7px 8px; border-radius: 8px; cursor: pointer; }
+    .toc-row.current { background: var(--accent-soft); }
+    .toc-title { font-size: 13.2px; font-weight: 700; color: var(--text); }
+    .toc-right { display: flex; align-items: center; gap: 5px; flex-shrink: 0; }
+    .toc-page { font-size: 11.5px; font-weight: 700; color: var(--accent); white-space: nowrap; }
+    .scrub-preview { background: var(--card); border: 1px solid var(--border); border-radius: 11px; padding: 12px 13px; margin-bottom: 12px; display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+    .scrub-name { font-size: 15px; font-weight: 800; color: var(--text); }
+    .scrub-sub { font-size: 11.5px; color: var(--muted); margin-top: 2px; }
+    .scrub-range { width: 100%; accent-color: var(--accent); height: 32px; cursor: pointer; }
+    .scrub-quick { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-top: 10px; }
+    .scrub-quick button { border: 1px solid var(--border); background: var(--card); color: var(--text); border-radius: 8px; padding: 7px 4px; font-size: 12px; font-weight: 700; cursor: pointer; }
+    .scrub-go { width: 100%; margin-top: 12px; border: none; background: var(--accent); color: #FFFFFF; border-radius: 10px; padding: 11px; font-size: 13.5px; font-weight: 800; cursor: pointer; }
+    .guide-card { background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 10px 11px; margin-bottom: 8px; }
+    .guide-title { font-size: 13px; font-weight: 800; margin-bottom: 6px; }
+    .guide-steps { display: flex; flex-wrap: wrap; align-items: center; gap: 5px; }
+    .step-arrow { color: #A8A29E; font-size: 11px; }
+    .empty { text-align: center; padding: 32px 16px; color: var(--muted); background: var(--card); border: 1px dashed var(--border); border-radius: 11px; }
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+  <div class="header">
+    <div class="brand" onclick="jumpToPage(1, true)">
+      <h1>概念词典</h1>
+      <span class="brand-sub" id="brandSub">加载中…</span>
+    </div>
+    <div class="hdr-actions">
+      <button class="hdr-btn" id="btnBackPrev" style="display:none;" onclick="goBackHistory()">↩ 上页</button>
+      <button class="hdr-btn" onclick="openDrawer('toc')">目录</button>
+      <button class="hdr-btn" onclick="openDrawer('search')">搜词</button>
+    </div>
+  </div>
+
+  <!-- Dual-Layer Realistic Page-Turn Book Stage -->
+  <div class="book-viewport" id="bookViewport">
+    <div class="page-layer is-under" id="pageUnder"><div class="page-inner" id="underInner"></div></div>
+    <div class="under-shade" id="underShade"></div>
+    <div class="page-layer is-active" id="pageActive"><div class="page-inner" id="activeInner"><div class="empty">正在翻开概念词典…</div></div></div>
+  </div>
+
+  <div class="bottom-bar">
+    <div class="bottom-inner">
+      <button class="nav-btn" id="prevBtn" onclick="animateTurn(-1)" disabled>‹ 上一页</button>
+      <div class="page-meter" onclick="openScrubber()">
+        <div class="page-meter-text" id="pageMeterText">第 1 / 1 页 ▾</div>
+        <div class="page-meter-track"><div class="page-meter-fill" id="pageMeterFill" style="width:4%;"></div></div>
+      </div>
+      <button class="nav-btn" id="nextBtn" onclick="animateTurn(1)" disabled>下一页 ›</button>
+    </div>
+  </div>
+
+  <!-- Directory / Recent / Search Drawer -->
+  <div class="overlay hidden" id="drawerOverlay" onclick="if (event.target === this) closeDrawer()">
+    <div class="sheet">
+      <div class="sheet-head">
+        <div class="sheet-title" id="drawerTitle">全书目录</div>
+        <button class="close-btn" onclick="closeDrawer()">关闭</button>
+      </div>
+      <div class="sheet-body">
+        <div class="drawer-tabs">
+          <button class="dtab active" id="dtabToc" onclick="switchDrawerTab('toc')">全书目录</button>
+          <button class="dtab" id="dtabRecent" onclick="switchDrawerTab('recent')">最新更新</button>
+          <button class="dtab" id="dtabSearch" onclick="switchDrawerTab('search')">搜词筛选</button>
+        </div>
+        <div id="drawerSearchControls" class="hidden">
+          <div class="search-bar">
+            <span>🔍</span>
+            <input id="drawerSearchInput" type="search" placeholder="输入概念名、别名或关键词…" oninput="renderDrawerContent()" />
+          </div>
+          <div class="filter-row" id="drawerFilterRow">
+            <button class="pill active" data-target="all" onclick="setFilter('all')">全部</button>
+            <button class="pill" data-target="针对视频受众" onclick="setFilter('针对视频受众')">针对视频受众</button>
+            <button class="pill" data-target="针对我自己" onclick="setFilter('针对我自己')">针对我自己</button>
+          </div>
+        </div>
+        <div id="drawerContent"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Quick Page Scrubber -->
+  <div class="overlay hidden" id="scrubberOverlay" onclick="if (event.target === this) closeScrubber()">
+    <div class="sheet" style="max-height: 60vh;">
+      <div class="sheet-head">
+        <div class="sheet-title">快速翻页跳转</div>
+        <button class="close-btn" onclick="closeScrubber()">关闭</button>
+      </div>
+      <div class="sheet-body">
+        <div class="scrub-preview">
+          <div>
+            <div class="scrub-name" id="scrubName">首页 · 最新更新与入口</div>
+            <div class="scrub-sub" id="scrubSub">第 1 页</div>
+          </div>
+          <span class="page-badge" id="scrubBadge">第 1 页</span>
+        </div>
+        <input type="range" class="scrub-range" id="scrubRange" min="1" max="23" value="1" oninput="updateScrubPreview(Number(this.value))" />
+        <div class="scrub-quick">
+          <button onclick="jumpScrub(1)">首页</button>
+          <button onclick="jumpScrub(2)">第 2 页</button>
+          <button onclick="jumpScrub(Math.ceil((DATA?.total_pages || 2) / 2))">中间页</button>
+          <button onclick="jumpScrub(DATA?.total_pages || 1)">末页</button>
+        </div>
+        <button class="scrub-go" onclick="confirmScrub()">翻到这一页</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    window.__INLINE_DATA__ = {"ok":true,"total_pages":23,"categories":[{"name":"心理与叙事","tagline":"决定观众停不停、信不信，也决定自己讲得透不透"},{"name":"画面与视觉","tagline":"决定审美档次、完播留存，也决定拍摄精力成本"},{"name":"听觉与节奏","tagline":"决定听感舒不舒服、观众愿不愿意一路看完"},{"name":"人设与留粉","tagline":"根治只赞不粉，跑通从实用试吃装到深度信任的路径"},{"name":"个人心力与可持续生产","tagline":"专为个人作息与性格定制——防无聊、防崩盘、守边界"}],"entries":[{"page":2,"title":"正反馈","en_subtitle":"Positive Feedback Loop","category_name":"心理与叙事","branch":"情绪与动力机制","level":"核心概念","status":"已验证核心","aliases":["即时爽感","情绪闭环","推进反馈"],"targets":["针对我自己","针对视频受众"],"definition":"使用视频中展示的方法、工具或看完一段完整论证后，当事人在极短时间内同时获得「肉眼可见的外部进展信号」与「心理上实际、直观的轻松感与掌控感」，从而形成“做了 → 爽了 → 还想继续或分享”的自我强化闭环。","boundary_in":"具备可量化前后对比、能当场降低焦虑或确认推进的真实反馈机制。","boundary_out":"空洞的口号式鸡汤鼓励、脱离实际体验的虚假焦虑营销。","senses":[{"title":"心理减压与情绪闭环","target":"针对视频受众","desc":"观众在观看短短 30–60 秒的产品或方法演示时，跟随屏幕内的操作一起经历“高焦虑锚点 → 拆解重构 → 压力明显下降”的完整弧线，在观看结束瞬间获得直观的心理松弛感，进而自然触发收藏、转发或评论区求链接的行为。","mechanism":"大脑对抽象道理免疫，但对“从 7 分降到 2 分”的具象前后状态差极度敏感；替观众在屏幕上预演一次情绪降压，等于先发了一块免费的心理试吃装。"},{"title":"微块推进感与自我掌控","target":"针对我自己","desc":"自己在面对期末复习、阅读困难或复杂项目时，每啃完一个微小模块立刻拿到清晰的进度反馈（以及发布作品后的复合信号：作品感、实用正反馈与杠杆信号），用直观的掌控感替代枯燥死扛，防止中途走神弃坑。","mechanism":"阅读困难和单人死记硬背之所以迅速崩盘，是因为长时间“投入无反馈”；把任务切成微块并由 AI 互动即时反馈，能持续给前额叶供能。"}],"sources":[{"label":"小红书｜博主「历历」｜《我做了一个消除内心恐惧的 APP》（41.9 秒）","detail":"00:00 输入「我担心被裁」→ 00:04 滑块给恐惧打分 7 分（建立高焦虑锚点）→ 00:20 把 3 项结果总和 150% 强制换算回 100% 拆穿恐惧 → 00:36 重新打分降到 2 分。全程零口播说教，仅靠“7 分降到 2 分”的前后直观落差完成极强情绪正反馈。"},{"label":"个人实录｜个人 IP 18 轮一对一访谈实录（2026-12-27）","detail":"明确拆出「AI 互动一点点带背」是唯一能留住印象的原型，并锁定 30 天复合正反馈结构（代表作的作品感 + 实用赠品带来的真实帮助感 + 私域与轻量转化杠杆信号），避免单一数据焦虑。"}],"applications":["演示「情绪梳理电线」时，严格做成 25–30 秒前后对比闭环：先亮被打断或卡死时的 8 分混乱状态，演示 AI 2 分钟逐根理清矛盾，最后落回 2 分清晰状态。","演示「AI 互动带背」时，对比“传统死记硬背 20 分钟记住 0 个”与“AI 互动抽测 3 轮当场记住 5 个考点”，用数字变化代替口头吹牛。"],"pitfall":"正反馈必须真实可感，严禁虚构夸张结果；也不要在单条视频里堆砌过多功能，聚焦 1 个最痛点的前后落差即可。","related_titles":["认知重构","顶部一句导读与悬浮收藏卡","物理交互拟音"],"updated_at":"2026-12-28"},{"page":3,"title":"首屏硬证据","en_subtitle":"First-Screen Hard Proof","category_name":"心理与叙事","branch":"开篇留存与第一印象","level":"常用概念","status":"已验证核心","aliases":["首秒证据贴片","开篇成绩单","三秒建立信任"],"targets":["针对视频受众"],"definition":"视频开篇前 2–7 秒彻底砍掉寒暄、自我介绍和背景铺垫，直接甩出一张高颜值的数据海报、真实结果截图或原帖证据，在观众手指准备划走的瞬间建立专业信任与强预期。","boundary_in":"前 7 秒内直接呈现真实结果截图、数据成绩单、前后状态对比图等可验证硬证据。","boundary_out":"无数据支撑的口头夸耀、冗长的“大家好我是谁”暖场开场。","senses":[{"title":"审美与硬数据炸场（开篇直甩成绩单）","target":"针对视频受众","desc":"前 3–7 秒不急着露脸说话，先全屏切出高审美暗调数据海报或真实海外/实测高赞原帖截图，用肉眼可见的硬结果把滑走率压到最低，让观众在 1 秒内判断“这条有真东西，值得停下来看”。","mechanism":"信息流里观众对陌生人毫无耐心，先亮证据再讲人，能瞬间越过“你是谁、凭什么听你讲”的信任门槛。"}],"sources":[{"label":"小红书｜博主「歌子师姐」｜《1 年涨粉 8w😱我的年终总结（AI 博主版）》（4 分 01 秒）","detail":"00:00–00:07 不露脸直甩 3 页暗紫/黑底杂志风数据卡（「三个平台 129 条内容」→「约 25.7 万赞」→「小红书 19.8 万赞」），审美与结果双钩子直接锁住专业信任。"},{"label":"小红书｜博主「Hello XJZ」｜《把人生喂给 AI，挖掘薪资天花板💰》（7.8 万赞｜1 分 48 秒）","detail":"00:00–00:02 首屏直接全屏贴海外高赞原帖证据截图，零废话切入主题，单条冲到 7.8 万赞。"}],"applications":["首期《挑战期末周》前 2 秒直接全屏弹 1 张满屏碎片资料与 AI 互动带背的实录对比卡片，配一句反差大字，彻底砍掉暖场。","每条工具或实测视频动剪前，先挑出最能一眼看懂结果的 1 张实拍/录屏硬证据图放在第 0 秒。"],"pitfall":"严禁前 15 秒只铺垫论文名、理论来源或自我介绍（参考反例：晓辉博士前 19 秒铺垫论文名对冷启动新号偏慢热）。","related_titles":["反常识痛点切口","统一色调与底色分层","视听刷新节拍"],"updated_at":"2026-12-28"},{"page":4,"title":"反常识痛点切口","en_subtitle":"Counter-Intuitive Pain Hook","category_name":"心理与叙事","branch":"开篇留存与心理破防","level":"核心概念","status":"已验证核心","aliases":["替观众翻案","反说教开场","卸防御钩子"],"targets":["针对我自己","针对视频受众"],"definition":"不顺着大众惯常的自我指责去说教“你要自律、你要坚持”，而是第一句就把表面羞耻翻案成客观的底层机制问题，瞬间卸掉防御心理并制造强好奇。","boundary_in":"基于真实心理或行为机制、能帮当事人跳出无意义自责的反常识立意。","boundary_out":"为了博眼球而胡编乱造的杠精暴论、哗众取宠的伪科学标题党。","senses":[{"title":"替观众翻案卸防御","target":"针对视频受众","desc":"观众平时已经被“你不自律、你太懒、你执行力差”训话听烦了；开篇直接点破“执行力跟不上认知，真不是缺乏自律”，一秒把观众从被审判席拉到同盟阵营，大幅拉高前 15 秒留存与评论区共鸣。","mechanism":"自我指责会触发大脑防御和划走本能；而“原来不是我人不行，是方法/机制错了”会瞬间释放愧疚感，让人急着想听下半句解法。"},{"title":"跳出自责改用客观归因","target":"针对我自己","desc":"看清自己拿起手机或背书走神，并非“贪玩不自律”，而是被工作插单、糟糕沟通打断情绪流，或单人死记硬背缺乏互动反馈。用工程师修系统的客观视角拆解卡点，而不是陷入无用的情绪内耗。","mechanism":"一旦把卡顿归因为“系统缺互动反馈/情绪电线打结”而非“我不够努力”，就能冷静调用外部工具修复，不再因挫败而全盘放弃。"}],"sources":[{"label":"小红书｜博主「董可人」｜《执行力跟不上认知，并非是缺乏自律》（1.1 万赞｜2 分 48 秒）","detail":"标题与开篇直接用反常识定论替观众翻案，配合低防御对谈口吻，把原本容易显得爹味的自律话题做成高共鸣爆款。"},{"label":"个人实录｜个人 IP 18 轮一对一访谈实录（2026-12-27）","detail":"穿透“刷手机/走神”表面现象，挖出真实触发器是工作处理、沟通受挫导致的情绪断流以及单人死背无反馈，确立“外置前额叶”的工程师视角。"}],"applications":["首期开头直接亮出反常识切口：“期末周刷手机、看书进不去、记不住，真不是你不自律。我自己有点阅读困难，用记忆宫殿背着背着就走神，精确日程表反而让我崩盘。”","每次起稿前先检查第一句话：有没有在居高临下教育观众？如果有，立刻改写成“替观众把锅甩给错误方法”的翻案句。"],"pitfall":"反常识必须有真实底层机制或亲身实测兜底，不能只抛一句耸动结论却给不出扎实解释。","related_titles":["首屏硬证据","认知重构","日常类比翻译"],"updated_at":"2026-12-28"},{"page":5,"title":"认知重构","en_subtitle":"Cognitive Reframing","category_name":"心理与叙事","branch":"核心转折与共鸣引爆","level":"核心概念","status":"已验证核心","aliases":["拆穿焦虑","啊哈时刻","概率换算反转"],"targets":["针对视频受众"],"definition":"不靠空洞鸡汤安慰，而是用 1 个无法反驳的简单常识、直观数学计算或视角翻转，当场拆穿当事人原本的灾难化旧念头，制造“啊哈一下被点醒”的情绪拐点。","boundary_in":"能当场用逻辑、数学或事实推翻旧焦虑、触发真实顿悟的转折设计。","boundary_out":"硬灌“一切都会好起来的”无效正能量安抚、绕弯子的学术名词堆砌。","senses":[{"title":"用简单常识与数学当场拆穿焦虑","target":"针对视频受众","desc":"先顺着观众的焦虑走，再突然拿出一个极简单、人人都懂但从未算过的常识或比例换算，当场把夸大的恐惧打回原形。观众在心里感叹“原来还可以这样看”的那一秒，就是点赞和转发的真正开关。","mechanism":"大脑拒绝被别人的观点说服，但无法拒绝自己亲眼看见的数学事实；让观众自己完成“算清楚了”的顿悟，说服力远超十句劝慰。"}],"sources":[{"label":"小红书｜博主「历历」｜《我做了一个消除内心恐惧的 APP》（6066 赞｜41.9 秒）","detail":"00:08–00:28 先让用户分别给最坏结果（31%）、最好结果（40%）、普通结果（70%）打分，再把总和 150% 强制按比例换算回 100%，当场证明“你高估了最坏可能”，随后翻牌列出兜底收获，完成高潮反转。"},{"label":"小红书｜博主「晓辉博士」｜《更懂你的 AI 记忆系统》（3096 赞｜6 分 35 秒）","detail":"用极简黑底卡片一句话重构大众对 AI 记忆的误解——「记住了 ≠ 懂你」，瞬间拉高整条视频的认知含金量。"}],"applications":["在演示「情绪梳理电线」时，先让 AI 把缠在一起的 3 件烦心事摊开标明“哪些是客观事实、哪些是脑补灾难”，当场把虚高焦虑拆穿。","每条 3–6 分钟主视频中段至少埋 1 个“啊哈重构点”（例如“背不下来不是记忆力差，而是单人死背缺少互动反馈”），并用纯白底金句卡定格呈现。"],"pitfall":"重构逻辑必须 3 秒内听懂，绝不能需要暂停拿纸笔推导；越简单粗暴且无法反驳，传播力越强。","related_titles":["正反馈","反常识痛点切口","日常类比翻译"],"updated_at":"2026-12-28"},{"page":6,"title":"日常类比翻译","en_subtitle":"Everyday Analogy Translation","category_name":"心理与叙事","branch":"大众破圈表达","level":"常用概念","status":"已验证核心","aliases":["大白话翻译","生活类比","去术语化"],"targets":["针对我自己","针对视频受众"],"definition":"把抽象的心理学、脑科学或系统工程概念，翻译成日常生活里 1 秒就能脑补出画面的具体比喻，把外行观众的理解门槛降到零，同时也把自己的混沌感受具象成可操作动作。","boundary_in":"精准映射底层逻辑、零专业门槛的生活类比与物理比喻。","boundary_out":"堆砌英文缩写和学术黑话、为了抖机灵而偏离原意的牵强比喻。","senses":[{"title":"零门槛大众破圈翻译","target":"针对视频受众","desc":"讲专业原理时绝不照搬教科书术语，而是换成“减肥不必硬逼跑步，骑自行车也能瘦”或“大脑开窍了”这类人人秒懂的日常画面，让非专业路人也能顺畅听完并愿意转给朋友。","mechanism":"大脑理解新知识靠“挂钩旧经验”；借用观众早已熟悉的生活场景，就能跳过枯燥解释直接把结论送进脑子。"},{"title":"个人专属情绪具象化","target":"针对我自己","desc":"用完全贴合自己直觉的物理意象（例如把沟通受挫、工作插单后的混乱内耗比作「缠在一起的电线」，把辅助管理大脑的 AI 比作「外置前额叶」），把说不清的烦躁拆成一根根理顺的具体动作。","mechanism":"抽象情绪让人无从下手，物理具象化能把“情绪崩溃”立刻降维成“动手理电线”的可控操作。"}],"sources":[{"label":"小红书｜博主「董可人」｜《执行力跟不上认知，并非是缺乏自律》（1.1 万赞｜2 分 48 秒）","detail":"用“想减肥为什么非要硬逼自己跑步？骑自行车不能减肥吗？”类比执行力方法选择，一秒打破死磕单一路径的执念。"},{"label":"小红书｜博主「小五狼」｜《三种改变大脑的方式》（10 万+ 赞｜8 分 11 秒）＆ 个人 IP 18 轮访谈实录（2026-12-27）","detail":"小五狼把硬核的“神经可塑性”直接翻译成大众口语“开窍了”；老板在访谈中亲自提炼出「外置前额叶」和「梳理电线」两个高辨识度物理意象。"}],"applications":["首期主视频直接用“想减肥没必要硬逼跑步，背书卡壳也没必要硬套记忆宫殿”引出 AI 互动带背。","把「情绪梳理电线」作为长期复用招牌意象，每次遇到节奏被打断时直接用“理电线”替代生硬的“情绪管理”。"],"pitfall":"严禁生造脱离日常体验的晦涩比喻；同一个比喻一旦验证好懂，应在多期视频里反复复用形成个人记忆锤。","related_titles":["反常识痛点切口","认知重构","鱼骨式主干骨架"],"updated_at":"2026-12-28"},{"page":7,"title":"鱼骨式主干骨架","en_subtitle":"Fishbone Narrative Spine","category_name":"心理与叙事","branch":"中长视频叙事结构","level":"核心概念","status":"已验证核心","aliases":["鱼骨脚本","四段推进骨架","填空式写稿"],"targets":["针对我自己","针对视频受众"],"definition":"将 3–6 分钟中长视频的主线拆成 1 根贯穿到底的清晰鱼脊，再在鱼脊上挂出 3–4 根环环相扣的鱼刺模块（反差背景 → 底层机制 → 亲历实测 → 复盘与赠品），既保证高信息密度又不散乱跑题。","boundary_in":"适合 2–8 分钟知识口播、实测复盘和工具教程的结构化叙事主干。","boundary_out":"毫无因果递进的碎片流水账、东一榔头西一棒子的想到哪说到哪。","senses":[{"title":"高密度不散乱的叙事推进","target":"针对视频受众","desc":"观众看中长视频最怕“听着听着不知道在讲啥”。鱼骨结构让每一段都紧扣开头抛出的核心矛盾往前推进一步，段与段之间有明确转场信号，自然拉高 60 秒留存与整体完播率。","mechanism":"人的工作记忆容量有限，清晰的 3–4 根主干模块能替大脑自动建立进度条，让观众始终知道“现在讲到哪、后面还有什么干货”。"},{"title":"写稿填空题降启动阻力","target":"针对我自己","desc":"面对空白文档时不再漫无边际发散或纠结结构，直接把日常电脑录屏、踩坑记录和互动带背素材按位置填进固定 4 根鱼骨里，大幅降低大脑启动能耗并稳定锻炼结构化表达。","mechanism":"把开放式创作降维成半结构化填空题，能有效绕过拖延和完美主义卡死。"}],"sources":[{"label":"小红书｜博主「歌子师姐」｜《1 年涨粉 8w😱我的年终总结（AI 博主版）》（4 分 01 秒）","detail":"全片 4 分钟结构严丝合缝：00:00–00:07 成绩单开场 → 00:08–00:27 痛点与数据汇聚解法 → 00:28–02:35 成品倒推与实操 → 02:36–03:54 3 条认知复盘，全程零废话。"},{"label":"个人实录｜个人 IP 18 轮一对一访谈收口定稿（2026-12-27）","detail":"将第 1 期《挑战期末周》正式锁定为 4 根鱼骨：降维展示理资料 → 互动带背核心实测 → 情绪梳理电线急救 → 3 步动作与试吃装赠品。"}],"applications":["每期主视频动笔前先花 3 分钟填好 4 根鱼骨提纲（开头钩子 + 3 个递进实测/认知模块 + 结尾赠品），提纲没立住绝不写逐字稿。","每切一根新鱼骨时，同步配合「统一色调与底色分层」切底色或「章节换曲与呼吸留白」留 1.5 秒呼吸换曲，让观众眼睛耳朵一起感知章节推进。"],"pitfall":"单期主视频严禁塞超过 4 根主干鱼刺；多余的好素材果断切出去留给下一期系列切片，绝不一次掏空家底。","related_titles":["反常识痛点切口","统一色调与底色分层","工具试吃与踩坑复盘"],"updated_at":"2026-12-28"},{"page":8,"title":"统一色调与底色分层","en_subtitle":"Color System & Visual Layering","category_name":"画面与视觉","branch":"视觉基调与版式层级","level":"核心概念","status":"已验证核心","aliases":["暗黑风","配色规范","黑白底切换"],"targets":["针对视频受众"],"definition":"整个账号锁定克制统一的主视觉色系，并在单条视频内部用「不同底色」严格区分不同信息层级，让视觉本身承担“目录导航”和“审美定调”双重功能。","boundary_in":"全账号主色调约束、视频内按内容层级切换暗底与白底的视觉语法。","boundary_out":"单次临时滤镜调色、花哨综艺霓虹花字特效。","senses":[{"title":"暗调与黑底（机制拆解与实操录屏层）","target":"针对视频受众","desc":"在开篇亮硬数据海报、用动效演示抽象信息流动画或展示电脑录屏时，统一采用深色或纯黑底色配高对比极简亮字，把观众注意力死死锁在画面核心信息上，一秒建立杂志级高级感与极客专业信任。","mechanism":"深色背景天然消除了环境杂乱干扰，在小红书默认亮白的信息流瀑布中形成极强视觉反差，提升首屏停驻率。"},{"title":"纯白底（认知金句与极简交互演示层）","target":"针对视频受众","desc":"当视频从“工具操作”切入“个人认知复盘”或“极简手机交互演示”时，主动切换成干净的纯白底色配极简扁平图示，与前段暗调拉开鲜明视觉层级，让观众哪怕静音滑动也能一眼看懂转场、瞬间缓解审美疲劳。","mechanism":"黑白底色的刻意切换等同于文章的“大章节换页”，给大脑一个明确的视觉重启信号，防止中后段流失。"}],"sources":[{"label":"小红书｜博主「歌子师姐」｜《1 年涨粉 8w😱我的年终总结（AI 博主版）》（4 分 01 秒）","detail":"00:00–00:26 用暗紫与纯黑底杂志数据海报、黑底三平台数据汇聚动画建立高审美专业基调；02:42 进入“3 条 AI 博主经验复盘”时，果断切换为纯白底极简扁平插画动效，视觉瞬间提神，层次感极强。"},{"label":"小红书｜博主「晓辉博士」｜《更懂你的 AI 记忆系统》（6 分 35 秒）＆ 博主「历历」｜《我做了一个消除内心恐惧的 APP》（41.9 秒）","detail":"晓辉博士从 00:20 起全程保持纯黑底极简流程图配白字，极耐看；历历则全片保持纯白底居中黑白手机框，零多余装饰，将极简减压感拉满。"}],"applications":["锁死双底色视觉规范：讲机制、信息流流程图、电脑录屏一律用「暗调或纯黑底 + 高亮重点色」；讲结尾认知金句或极简赠品演示时切「纯白底」。","真人露脸机位尽量保持暗调暖光或纯色简洁墙面，与黑底动效衔接顺滑，不显得廉价割裂。"],"pitfall":"严禁使用高饱和蓝白渐变厚重描边花字，严禁一期视频里混用超过 3 种以上无逻辑的杂乱底色。","related_titles":["视觉锚点与签名","极简信息流动画","章节换曲与呼吸留白"],"updated_at":"2026-12-28"},{"page":9,"title":"视觉锚点与签名","en_subtitle":"Visual Anchor & Brand Signature","category_name":"画面与视觉","branch":"视觉基调与个人识别","level":"常用概念","status":"已验证核心","aliases":["右下角水印","视觉锤","品牌签名"],"targets":["针对视频受众"],"definition":"在每条视频画面的固定位置保留一个高度克制、长期不变的个人视觉符号，让观众在高速滑动的信息流里 0.5 秒认出是你，持续积累账号辨识度与防搬运资产。","boundary_in":"角落极简品牌文字标识、固定小头像水印、代表性穿搭或布景符号。","boundary_out":"遮挡核心画面的巨大平台水印、喧宾夺主的闪烁动态贴纸。","senses":[{"title":"角落固定极简品牌符号（首选主流）","target":"针对视频受众","desc":"在画面右下角或右上角全程固定极简品牌标识（如纯文字 GLOW 或圆形小头像），不抢画面焦点却持续强化潜意识记忆，同时自带高级杂志署名感。","mechanism":"重复出现的克制符号会在观众大脑里建立低成本条件反射，刷到第 3 次就能瞬间认出作者，显著提升老粉点击率。"},{"title":"高饱和穿搭视觉锤（参考流派）","target":"针对视频受众","desc":"通过高辨识度服饰组合（如固定颜色帽子加开衫）制造强视觉记忆点，适合活泼外放的泛知识口播，但对拍摄服化道依赖较重。","mechanism":"用高对比色彩在封面瀑布流里抢眼，但需要长期维持同一套出镜装束。"}],"sources":[{"label":"小红书｜博主「歌子师姐」｜《1 年涨粉 8w😱我的年终总结（AI 博主版）》（4 分 01 秒）＆ 个人 IP 18 轮访谈实录（2026-12-27）","detail":"歌子师姐右上角全程固定极简圆形小头像水印，克制高级；老板在访谈中亲自锁定每条视频与配图右下角统一保留极简 GLOW 标识，并永久停用卡通小狗形象。"},{"label":"对比流派：小红书｜博主「安十老师 Answers」｜《我一个普通老师，上架了人生中第一个 APP！》（2 分 28 秒）","detail":"全程采用“红贝雷帽 + 蓝开衫 + 暖光绿植书架”固定强视觉锤，辨识度高但偏活泼教培气质。"}],"applications":["全账号所有视频、录屏、动效卡片与宣发配图，右下角统一保留克制极简的 GLOW 品牌签名，位置与字号保持一致。","真人露脸机位固定简洁纯色墙或暖光书桌一角，不靠浮夸穿搭抢戏，靠干净画面质感建立个人辨识度。"],"pitfall":"严禁再把已否决的卡通小狗等幼稚元素塞回画面；角落标识透明度与大小必须克制，绝不遮挡字幕或录屏操作区。","related_titles":["统一色调与底色分层","露脸与录屏动效配比","角落圆形画中画与抠像"],"updated_at":"2026-12-28"},{"page":10,"title":"露脸与录屏动效配比","en_subtitle":"30% Talking-Head + 70% Screen & Motion","category_name":"画面与视觉","branch":"画面配比与拍摄流","level":"核心概念","status":"已验证核心","aliases":["30/70配比","半口播配比","低能耗露脸"],"targets":["针对我自己","针对视频受众"],"definition":"在单条口播实测视频中，将真人出镜比例严格控制在 25%–30%（集中在开场、关键转折与角落画中画），其余 70%–75% 交给电脑实操录屏与极简代码动效，兼顾活人信任度、高信息密度与极低拍摄能耗。","boundary_in":"真人半口播与电脑录屏/信息流动画的时长分配比例及拍摄分工。","boundary_out":"全片 100% 纯坐谈对着镜头念稿、或完全不露脸的纯 AI 搬运图文。","senses":[{"title":"活人感与信息密度的黄金平衡","target":"针对视频受众","desc":"既避免纯录屏像冰冷说明书那样缺乏信任感，又避免纯坐谈 50 秒画面不动导致观众划走；用 30% 真人眼神和微表情立住活人温度，用 70% 录屏与动效把复杂步骤讲得直观透彻。","mechanism":"观众看真人建信任，看屏幕拿干货；两者交替出现能让大脑持续保持新鲜感，显著提升完播与关注转化。"},{"title":"极低精力成本的解放手机拍摄流","target":"针对我自己","desc":"70% 主力画面平时在电脑上用 AI 做事时顺手录屏即可完成，零占用手机；只需在状态好时集中 15 分钟对着手机把 30% 真人露脸主镜头一次拍完，彻底摆脱长时间对镜头表演的疲惫感。","mechanism":"把重度出镜压缩到 15 分钟以内，既保住了真人出镜的高信任壁垒，又不会消耗日常心力。"}],"sources":[{"label":"小红书｜博主「歌子师姐」｜《1 年涨粉 8w😱我的年终总结（AI 博主版）》（4 分 01 秒）＆ 博主「晓辉博士」｜《更懂你的 AI 记忆系统》（6 分 35 秒）","detail":"实测配比：歌子师姐约 25% 暗调书房露脸 + 75% 网页录屏、黑底动画与白底插画；晓辉博士约 40% 真人 + 60% 黑底极简流程图卡片。"},{"label":"个人实录｜个人 IP 18 轮一对一访谈实录（2026-12-27）","detail":"亲自拍板采用真人露脸半口播 + 代码动效路线，手头 1 台电脑 + 1 部手机 + 蓝牙耳机，锁死主镜头单次占手机不超过 15 分钟。"}],"applications":["拍摄前先在脚本上标出哪 30% 必须真人出镜（开场定调、中段踩坑表态、结尾收口），其余 70% 全部走电脑录屏与「极简信息流动画」。","电脑录屏配合「角落圆形画中画与抠像」在右上角挂真人小窗，在不额外增加拍摄负担的前提下继续延续活人感。"],"pitfall":"严禁退回前 50 秒纯坐谈无视觉变化的懒人拍法（冷启动新号前 15 秒流失极严重），也不要为了炫技把真人全删光导致丢掉人设。","related_titles":["角落圆形画中画与抠像","极简信息流动画","14天赛季与精力峰值随手录"],"updated_at":"2026-12-28"},{"page":11,"title":"角落圆形画中画与抠像","en_subtitle":"Corner PiP & Real-Time Cutout","category_name":"画面与视觉","branch":"画面构图与同屏交互","level":"常用概念","status":"已验证核心","aliases":["画中画","圆窗露脸","左下角抠像"],"targets":["针对视频受众"],"definition":"在演示全屏电脑录屏、网页界面或流程图卡片时，将真人出镜缩小为角落圆形小窗或实时人物抠像叠加在画面边缘，在不遮挡核心演示区的前提下持续保持眼神交流与情绪感染力。","boundary_in":"右上角圆形画中画、左下角实时真人抠像两种主流同屏叠加构图。","boundary_out":"真人画面过大遮挡关键文字、或边缘毛刺粗糙的劣质绿幕抠像。","senses":[{"title":"右上角圆形真人小窗（冷静高级主流）","target":"针对视频受众","desc":"在全屏黑底流程图或电脑网页录屏的右上角，挂一个干净克制的圆形真人画中画，既保留讲解时的真实表情与呼吸感，又不抢屏幕操作区的视觉重心，极其契合极客与理性专业气质。","mechanism":"人眼天然追踪人脸，角落小圆窗在提供情感陪伴的同时将 90% 屏幕面积让渡给高密度实操信息。"},{"title":"左下角实时真人抠像（强互动参考分支）","target":"针对视频受众","desc":"将真人直接抠除背景叠加在全屏截图或录屏左下角，配合手势指向屏幕重点区域，现场感和情绪冲击力更强，适合讲故事和晒微信反馈截图。","mechanism":"去掉画框边界让真人和屏幕内容融为一体，强化“我在屏幕前手把手带你看”的陪伴互动感。"}],"sources":[{"label":"小红书｜博主「晓辉博士」｜《更懂你的 AI 记忆系统》（6 分 35 秒）＆ 博主「歌子师姐」｜《1 年涨粉 8w😱我的年终总结（AI 博主版）》（4 分 01 秒）","detail":"晓辉博士从 00:20 起全程采用黑底极简流程图 + 右上角圆形画中画；歌子师姐在 00:32–02:35 展示年度杂志网页录屏时同样固定右上角圆形画中画，高级且不遮字。"},{"label":"对比流派：小红书｜博主「安十老师 Answers」｜《我一个普通老师，上架了人生中第一个 APP！》（2 分 28 秒）","detail":"00:12–00:46 与 01:30 全屏手机录屏及微信反馈截图段落，持续采用左下角真人实时抠像配合手势解说。"}],"applications":["演示电脑端 AI 划重点、互动带背与信息流架构时，默认锁定「右上角圆形画中画」，与右下角 GLOW 标识上下呼应、互不遮挡。","晒关键实测截图或反差故事切片时，可按需切 10–15 秒「左下角真人抠像」增强互动情绪。"],"pitfall":"录屏前务必规划好安全区，确保右上角圆形画中画不会盖住关键按钮或标题文字；抠像边缘若发虚立刻改用圆形画中画。","related_titles":["视觉锚点与签名","露脸与录屏动效配比","极简信息流动画"],"updated_at":"2026-12-28"},{"page":12,"title":"极简信息流动画","en_subtitle":"Minimalist Motion Graphics (Remotion)","category_name":"画面与视觉","branch":"视觉表达与代码提效","level":"核心概念","status":"已验证核心","aliases":["Remotion动画","黑底流程图","代码动效"],"targets":["针对我自己","针对视频受众"],"definition":"用极简几何线条、数据块汇聚、节点高亮和干净排版动态呈现抽象逻辑，把原本枯燥烧脑的系统架构或心理机制翻译成一眼看懂的高审美动态画面，并用代码模板实现批量复用。","boundary_in":"基于 Remotion 或极简矢量动效实现的黑底/白底信息流动画、节点汇聚图与对比卡片。","boundary_out":"需要重度影视混剪的大片特效、廉价模板化的旋转飞入花哨转场。","senses":[{"title":"抽象逻辑一秒可视化","target":"针对视频受众","desc":"讲“多平台数据整合”或“AI 外置前额叶 4+1 接管架构”时，如果只靠嘴说观众 5 秒就走神；用黑底极简卡片把每个节点逐一亮起连线汇聚，观众一眼秒懂底层逻辑，顺手点赞收藏。","mechanism":"视觉通道处理空间结构的速度远超听觉线性接收；干净的高对比动态连线能把复杂框架直接印进观众脑海。"},{"title":"代码模板复用降剪辑能耗","target":"针对我自己","desc":"把高频出现的黑底数据卡、流程图、前后对比条沉淀成 Remotion 代码组件模板，后续每期视频只需改文案和数字即可一键出片，把枯燥重复的手工拉关键帧彻底外包给代码。","mechanism":"一次开发组件、百次复用，既保证全账号视觉风格绝对统一，又完美契合反无聊与低能耗运转原则。"}],"sources":[{"label":"小红书｜博主「歌子师姐」｜《1 年涨粉 8w😱我的年终总结（AI 博主版）》（4 分 01 秒）","detail":"00:12–00:26 黑底极简动画：左侧圆形头像 + 右侧小红书、B 站、抖音三个数据框逐一亮起并连线汇聚喂给大模型，成本极低却把专业审美拉满。"},{"label":"小红书｜博主「晓辉博士」｜《更懂你的 AI 记忆系统》（6 分 35 秒）＆ 个人 IP 18 轮访谈实录（2026-12-27）","detail":"晓辉博士全片用黑底极简流程图与金句卡支撑 6 分半深度内容；老板在访谈中明确敲定将 Remotion 代码动效作为 70% 非露脸画面的核心主力。"}],"applications":["优先把 4 套高频镜头封装成 Remotion 复用模板：首屏硬数据海报卡、黑底节点汇聚流程图、前后打分/考点对比进度条、纯白底认知金句卡。","配合「视听刷新节拍」每 4–8 秒在画面内触发一次节点高亮或卡片切换，保持视觉呼吸感。"],"pitfall":"单帧信息严禁塞太满，每张动效卡片只讲 1 个核心因果或最多 3–4 个节点，留足黑底或白底呼吸留白。","related_titles":["统一色调与底色分层","露脸与录屏动效配比","视听刷新节拍"],"updated_at":"2026-12-28"},{"page":13,"title":"顶部一句导读与悬浮收藏卡","en_subtitle":"Top One-Line Guide & Floating Save Card","category_name":"画面与视觉","branch":"操作导读与收藏转化","level":"常用概念","status":"已验证核心","aliases":["顶部黑字导读","截屏收藏卡","悬浮指令卡"],"targets":["针对视频受众"],"definition":"在演示界面操作或分享提示词/清单时，通过屏幕顶部的极简单句导读替观众实时翻译动作，并在下半屏持续悬浮排版清晰的一页纸清单卡，同时实现零理解负担与高截屏收藏率。","boundary_in":"顶部 4–8 秒换一句的极简导读字、下半屏常驻可截屏收藏的指令/步骤卡片。","boundary_out":"满屏乱飞的综艺花字特效、密密麻麻看不清字的整页文档截图。","senses":[{"title":"顶部一句黑字导读（替观众实时翻译动作）","target":"针对视频受众","desc":"演示手机或电脑界面操作时，画面顶部留白处只放 1 句干净黑体大字，每 4–8 秒随操作推进换 1 句（如“把担心写下来”→“给此刻的担心打个分”），哪怕静音观看也能 1 秒看懂正在干嘛。","mechanism":"观众看纯屏幕录屏容易迷失在鼠标移动里；顶部一句导读相当于把每一步操作翻译成极简剧情字幕，认知阻力归零。"},{"title":"下半屏悬浮可截屏收藏卡（撬动收藏权重）","target":"针对视频受众","desc":"讲到可直接抄走的指令、步骤或清单时，在画面下半屏持续悬浮排版精致、字号足够大的一页纸卡片，让观众产生“先截个屏、点个收藏留着用”的即时动作，直接撬动小红书收藏推荐权重。","mechanism":"在小红书算法里，收藏是强实用价值信号；给观众一个一眼能截干净的完整卡片，能极大提升收藏转发比。"}],"sources":[{"label":"小红书｜博主「历历」｜《我做了一个消除内心恐惧的 APP》（6066 赞｜41.9 秒）","detail":"00:00–00:41 纯白底手机框顶部共切换 7 句极简黑字导读，全程零口播却把 7 个情绪节拍讲得丝滑透彻。"},{"label":"小红书｜博主「Hello XJZ」｜《把人生喂给 AI，挖掘薪资天花板💰》（7.8 万赞｜1 分 48 秒）","detail":"00:03 起下半屏持续悬浮 1–7 号递进提示词收藏卡，单条靠“可直接复制截屏”冲上 7.8 万赞。"}],"applications":["演示「情绪梳理电线」和「AI 互动带背」25–30 秒赠品切片时，顶部只放 1 句极简导读字，每 4–6 秒随操作切换。","每期主视频结尾讲 3 步动作或赠品指令时，在下半屏悬浮 1 张排版干净、带右下角 GLOW 标识的可截屏指令卡。"],"pitfall":"悬浮收藏卡必须避开小红书底部标题栏和右侧点赞按钮遮挡区，且单张卡片字数克制，手机竖屏不放大也能一眼看清。","related_titles":["正反馈","物理交互拟音","试吃装赠品与系列切片"],"updated_at":"2026-12-28"},{"page":14,"title":"语速与气口","en_subtitle":"Speaking Pace & Natural Breath","category_name":"听觉与节奏","branch":"人声表达与听觉舒适度","level":"核心概念","status":"已验证核心","aliases":["语速WPM","气口剪辑","播音腔避坑"],"targets":["针对视频受众"],"definition":"口播视频中每分钟输出的中文字数与句间换气停顿（气口）的保留尺度。它直接决定了观众在 3 秒内对你的心理定位——是“可信赖的聪明朋友”，还是“急着推销的广告商”。","boundary_in":"人声语速区间、静音气口剪辑保留时长与语气防御度。","boundary_out":"纯无口播演示视频的背景音乐节奏（参见「章节换曲与呼吸留白」「物理交互拟音」）。","senses":[{"title":"低防御舒适区间（310–340 字/分 + 0.35–0.45 秒自然气口）","target":"针对视频受众","desc":"不拖沓催眠、也不急促催命的中高密自然语速，粗剪时只删掉长卡壳和废话，刻意保留 0.35–0.45 秒的自然换气口。听感像咖啡馆里朋友聊真实实测，零推销压迫感，极其适合 3–6 分钟中长深度口播。","mechanism":"完全切死气口的机械快剪会触发听众的“广告警觉”；保留微短自然呼吸能让大脑处于低防御接收状态，显著拉高完播率。"},{"title":"强刺激快嘴压迫区（355–410 字/分 · 对比流派/慎用）","target":"针对视频受众","desc":"高能量快语速且几乎零停顿，配合强重音或播音腔。短时信息轰炸力强，适合强情绪爽文商单或宏大科普，但容易显出推销味或端着的距离感，与冷静锐利的个人气质冲突。","mechanism":"靠听觉高压强行拖拽注意力，短片有效，但容易引发审美疲劳和防备心理。"}],"sources":[{"label":"小红书｜博主「歌子师姐」｜《1 年涨粉 8w😱我的年终总结（AI 博主版）》＆ 博主「晓辉博士」｜《更懂你的 AI 记忆系统》","detail":"原音轨实测：歌子师姐 321 字/分（1289 字 / 241 秒），松弛笃定极耐听；晓辉博士 334 字/分，全片保留 67 处自然气口（均长 0.43 秒），零背景音乐纯干声依然让人愿意听完 6 分半。"},{"label":"对比流派：小红书｜博主「安十老师 Answers」｜《我一个普通老师，上架了人生中第一个 APP！》＆ 博主「小五狼」｜《三种改变大脑的方式》","detail":"原音轨实测：安十老师 355 字/分（878 字 / 148 秒，静音检测 0 处超 0.35 秒断档），商单推销节奏偏赶；小五狼 410 字/分，偏重度播音腔压迫感。"}],"applications":["录口播时把镜头当成坐在对面的聪明朋友，按平时正常聊实测的节奏讲，不刻意拔高嗓门、不端导师架子。","剪辑去气口时，严禁一键把所有停顿切到 0 秒；保留 0.35–0.45 秒自然呼吸，将成片整体语速校准在 310–340 字/分区间。"],"pitfall":"既不要慢到 250 字/分以下显得拖沓水时长，也不要为了所谓“高节奏”硬加速到 360 字/分以上变成带货腔。","related_titles":["章节换曲与呼吸留白","物理交互拟音","视听刷新节拍"],"updated_at":"2026-12-28"},{"page":15,"title":"章节换曲与呼吸留白","en_subtitle":"Chapter Music Shift & Breathing Pause","category_name":"听觉与节奏","branch":"音乐情绪与结构转场","level":"常用概念","status":"已验证核心","aliases":["BGM换轨","1.5秒呼吸停顿","章节过渡卡"],"targets":["针对视频受众"],"definition":"将背景音乐稳压在人声之下，并在视频情绪或大章节切换时主动更换曲风，同时在关键大节点之间留出 1.5–2 秒纯音乐停顿，用听觉给大脑划分清晰章节并提供消化金句的呼吸空间。","boundary_in":"人声与 BGM 音量压制比、大章节情绪换曲策略、章节间 1.5–2 秒呼吸停顿设计。","boundary_out":"一首喧宾夺主的洗脑神曲从头吵到尾、或强行拉长冷场的无意义静默。","senses":[{"title":"情绪换轨与 1.5 秒章节呼吸","target":"针对视频受众","desc":"前半段讲数据与工具实操时用轻快克制的都市轻电子或 Lo-fi 铺底；当视频切入后半段“踩坑复盘与认知金句”时，主动换一首更温暖舒缓的纯音乐，并在每条经验之间留 1.5–2 秒纯音乐呼吸卡，听感瞬间拔高一个档次。","mechanism":"连续 4 分钟无停顿塞信息会让大脑过载关闭接收；音乐换轨加上 1.5 秒留白相当于听觉上的“换新段落”，能帮观众真正记住你的核心观点。"}],"sources":[{"label":"小红书｜博主「歌子师姐」｜《1 年涨粉 8w😱我的年终总结（AI 博主版）》（4 分 01 秒）","detail":"00:00–02:37 配轻快都市轻电子律动讲成绩单与实操；02:38 切入“3 条经验复盘”时果断切换温暖舒缓纯音乐，且每条经验标题出现前留 1.5–2 秒纯音乐呼吸感，配合白底画面形成极强仪式感。"},{"label":"小红书｜博主「董可人」｜《执行力跟不上认知，并非是缺乏自律》（2 分 48 秒）","detail":"全程低音量温暖钢琴铺底、零杂音，把人声托得松弛有温度，绝不与口播抢戏。"}],"applications":["全片背景音乐严格压在人声以下 18–22 dB，确保手机外放和戴耳机时人声都绝对清晰。","每期 3–6 分钟主视频从「工具实操演示」切入「个人踩坑复盘」时，固定执行一次换曲 + 1.5 秒纯音乐停顿，并同步配合「统一色调与底色分层」切纯白底。"],"pitfall":"严禁选用带人声歌词的背景音乐干扰口播，也不要在一期视频里频繁换超过 2 首曲子导致听觉割裂。","related_titles":["统一色调与底色分层","语速与气口","工具试吃与踩坑复盘"],"updated_at":"2026-12-28"},{"page":16,"title":"物理交互拟音","en_subtitle":"Tactile Foley & ASMR Micro-Sounds","category_name":"听觉与节奏","branch":"微观音效与质感拉开","level":"常用概念","status":"已验证核心","aliases":["ASMR音效","打字翻牌声","综艺音效避坑"],"targets":["针对视频受众"],"definition":"在屏幕打字、滑动滑块、卡片弹出或翻页等微观操作节点上，精准叠加极轻、极真实的物理拟音（键盘声、纸张翻页声、轻柔提示音），用细腻解压的听觉质感替代廉价吵闹的综艺音效。","boundary_in":"克制真实的物理交互拟音（打字、翻卡、滑块、轻钢琴尾音）及过量综艺音效避坑。","boundary_out":"高频尖叫欢呼、金币声、卡通变声配音等强刺激综艺音效轰炸。","senses":[{"title":"克制解压的物理交互拟音（推荐主力）","target":"针对视频受众","desc":"在无口播或界面实操演示段，把真实键盘打字“哒哒哒”、滑块微响、纸张翻牌“唰”声和温柔和弦精确踩在画面交互帧上，带给观众微妙的 ASMR 解压愉悦感，听觉高级感立刻拉开差距。","mechanism":"视觉操作配真实物理反馈音能激活大脑的触觉联觉，让观众产生“仿佛自己亲手点了一下、压力真降下来了”的沉浸感。"},{"title":"高频综艺音效与变声（避坑反例）","target":"针对视频受众","desc":"每 5–8 秒密集插入噔噔噔噔、尖叫欢呼、收银机金币声或粗犷男声变音。虽然在强爽文商单里能制造热闹，但会严重拉低理性专业账号的冷静高级气质。","mechanism":"过度密集的综艺音效会触发观众对“营销号/硬广”的刻板印象，稀释创作者本人的专业公信力。"}],"sources":[{"label":"小红书｜博主「历历」｜《我做了一个消除内心恐惧的 APP》（6066 赞｜41.9 秒）","detail":"00:01 真实打字声、00:04 滑块微响、00:08–00:29 每次弹卡与翻牌配极轻纸张“唰”声和按键“啵”声，00:36 分数降到 2 分时以温柔上扬钢琴和弦收尾，全片零口播却极度治愈。"},{"label":"反面参考：小红书｜博主「安十老师 Answers」｜《我一个普通老师，上架了人生中第一个 APP！》（2 分 28 秒）","detail":"平均每 5–8 秒一个综艺音效（00:04 噔噔噔噔、00:31 粗犷男声变音、01:51 金币声、02:08 魔法音），偏喧闹商单质感，与本账号冷静气质不符。"}],"applications":["建立 1 套固定复用的极简拟音包（打字轻音、卡片弹出轻音、翻纸唰声、章节柔和提示音），全账号统一使用。","在 25–30 秒赠品实操演示段把拟音精确对齐到每次点击和分数变化帧上，强化「正反馈」的解压体感。"],"pitfall":"拟音音量必须极克制（只作为细腻点缀），全程禁用综艺大笑、尖叫、金币声与刻意变声配音。","related_titles":["正反馈","顶部一句导读与悬浮收藏卡","章节换曲与呼吸留白"],"updated_at":"2026-12-28"},{"page":17,"title":"视听刷新节拍","en_subtitle":"Audio-Visual Refresh Cadence","category_name":"听觉与节奏","branch":"视觉刷新与留存节奏","level":"常用概念","status":"已验证核心","aliases":["4-8秒微刷新","切镜密度","画面防走神"],"targets":["针对视频受众"],"definition":"在视频播放过程中，每隔 4–8 秒给观众提供一个自然、有逻辑的画面信息刷新动作（切卡片、高亮重点词、网页滚动或切换画中画），既防止画面一动不动导致流失，又避免 2 秒狂切制造焦虑。","boundary_in":"镜头切换均长控制、镜头内的局部高亮与信息流微刷新节拍。","boundary_out":"毫无信息增量的 1–2 秒炫技鬼畜快切、或长达 50 秒一动不动的纯坐谈。","senses":[{"title":"4–8 秒视觉焦点微刷新（稳住 30 秒与 60 秒留存）","target":"针对视频受众","desc":"不靠疯狂硬切机位轰炸眼球，而是在舒适稳定的镜头里，每 4–8 秒推进一次视觉新信息：比如数据框亮起下一个节点、高亮一句关键词、网页向下滚动或从全屏录屏切回真人表情，让注意力被顺滑牵引着往下走。","mechanism":"人眼在 5–8 秒内没有看到新刺激就会本能想划走；有信息增量的微刷新既能不断重置注意力时钟，又不会让人看得头晕疲惫。"}],"sources":[{"label":"小红书｜博主「歌子师姐」｜《1 年涨粉 8w😱我的年终总结（AI 博主版）》（4 分 01 秒）","detail":"全片 29 切、均长 8.03 秒/镜，绝不浮躁乱切，但在每个 8 秒镜头内持续配合网页滚动、数据项逐行点亮与关键词高亮，观感极稳健。"},{"label":"对比参考：小红书｜博主「小五狼」《三种改变大脑的方式》（前 60 秒 13 切，均长 4.29 秒）＆ 博主「董可人」（前 50 秒单机位零切镜）","detail":"小五狼前 60 秒 4–5 秒一次视觉刷新牢牢锁住冷启动注意力；董可人前 50 秒纯坐谈虽然靠强观点立住，但对新号冷启动极易在前 15 秒流失。"}],"applications":["成片粗剪完成后做一次静音快进检查：凡是超过 8 秒画面完全静止无任何元素变化的段落，必须补 1 个关键词高亮、流程节点点亮或画中画切换。","前 15 秒刷新节奏略密（每 3–5 秒一次信息推进），中后段进入深度讲透区间放稳到 6–8 秒，张弛有度。"],"pitfall":"严禁为了凑切镜数而无意义地放大缩小镜头或乱加花哨转场；每一次画面刷新都必须对应一句新信息。","related_titles":["首屏硬证据","极简信息流动画","语速与气口"],"updated_at":"2026-12-28"},{"page":18,"title":"工具试吃与踩坑复盘","en_subtitle":"Tool Demo + Authentic Debrief","category_name":"人设与留粉","branch":"流量承接与涨粉机制","level":"核心概念","status":"已验证核心","aliases":["只赞不粉","赞藏粉比","双层留粉结构"],"targets":["针对视频受众"],"definition":"在单条内容中刻意设计「前段实用工具演示（拿赞和收藏） + 后段个人真实踩坑与锐利认知复盘（拿关注和信任）」的双层结构，彻底解决 AI 工具类账号“数据很高但涨不了粉”的顽疾。","boundary_in":"兼顾公域工具流量与个人留粉的双段式内容配比。","boundary_out":"纯搬运海外工具列表、无个人实测与观点的信息聚合贴。","senses":[{"title":"工具拿赞藏 + 个人认知拿关注（双层留粉引擎）","target":"针对视频受众","desc":"前半段（约 50%–60%）直给拿来就能抄的实用工具、指令或演示，让路人停下来并顺手点赞收藏；后半段（约 40%）切入你亲身实测踩过的坑和提炼出的 2–3 条反常识结论，让观众看到“工具背后有一个清醒、说真话的活人”，从而毫不犹豫点关注。","mechanism":"工具本身是可替代的（收藏完就走，不需要关注你）；但独特品味、真实踩坑经验和判断视角是不可替代的，只有看见“人”才会触发关注。"}],"sources":[{"label":"正向标杆：小红书｜博主「歌子师姐」｜《1 年涨粉 8w😱我的年终总结（AI 博主版）》（4 分 01 秒）","detail":"前 2 分半演示用智谱做 12 页年度杂志（实用抓手），02:36–03:54 话锋一转，掏心窝讲 3 条真踩坑认知（追热点性价比极低、AI 越普及审美越值钱、盲目招编导培训成本极高），这是全片真正完成涨粉和商业信任的灵魂段。"},{"label":"反面警钟：小红书｜博主「Hello XJZ」｜《把人生喂给 AI，挖掘薪资天花板💰》（1 分 48 秒）","detail":"实证数据：单条冲到 7.8 万赞，但因纯搬运海外 7 条提示词、缺乏个人实测踩坑与人设表达，导致账号整体赞藏粉比高达 44:1，严重“只赞不粉”。"}],"applications":["每期主视频严格按「60% 外置前额叶实测演示 + 40% 个人踩坑与底层认知复盘」配比，绝不只发纯提示词搬运。","切入后半段踩坑复盘时，配合「统一色调与底色分层」切纯白底图示卡，同时用「章节换曲与呼吸留白」换一首更温暖轻柔的纯音乐并留 1.5 秒停顿，强化“下面讲真话干货”的仪式感。"],"pitfall":"商单或工具演示段不要拖得太长（压缩在 30–60 秒讲透核心痛点即可），把宝贵时间留给你的真实实测对比与洞察。","related_titles":["试吃装赠品与系列切片","统一色调与底色分层","章节换曲与呼吸留白"],"updated_at":"2026-12-28"},{"page":19,"title":"第三方社会证明","en_subtitle":"Third-Party Social Proof","category_name":"人设与留粉","branch":"信任背书与说服力","level":"常用概念","status":"已验证核心","aliases":["微信反馈截图","旧爆款背书","旁证原图"],"targets":["针对视频受众"],"definition":"不靠创作者自己王婆卖瓜，而是直接把脱敏后的真实聊天反馈原图、评论区真实追问、过往高赞数据或实测成绩记录截屏亮在画面里，借第三方的嘴替自己证明价值。","boundary_in":"脱敏后的真实微信对话、评论区高共鸣反馈、真实实测前后记录与数据截图。","boundary_out":"自导自演伪造的假聊天记录、涉及他人隐私未打码的原图。","senses":[{"title":"真实截图与原图作证（大幅降低怀疑成本）","target":"针对视频受众","desc":"与其自己夸 10 句“这个方法超好用”，不如在屏幕上贴 1 张脱敏的真实对话原图、荧光笔标出最戳心的一句话，或直接亮出过往真实结果截图。第三方原生态的粗糙真实感，反而比精美海报更有说服力。","mechanism":"观众对创作者自夸天然打折，但对同为普通用户的第三方原话防御极低；荧光高亮关键句还能帮观众 1 秒抓取证言核心。"}],"sources":[{"label":"小红书｜博主「安十老师 Answers」｜《我一个普通老师，上架了人生中第一个 APP！》（2 分 28 秒）","detail":"00:12 直接亮出 20 万播放旧笔记截图立信誉；00:44 晒出微信朋友真实聊天原图并用荧光绿标出“小时候有这玩意也不至于读不下去”，瞬间把说服力拉满。"},{"label":"小宇宙播客｜《鲁细细的商业思考》第 1 期｜《如何脱离职场赚到第一个 100 万？访谈了 100 个超级个体》（主播鲁细细 × 嘉宾 Toby）","detail":"提出「信任货币」与「四高朋友圈」模型：少讲干巴巴的功能课纲，多晒自己和真实使用者发生改变的实证过程，提前存足信任货币。"}],"applications":["第 1 赛季发出免费试吃装赠品后，第一时间收集评论区或私信里的真实使用反馈，做好隐私打码后荧光标出重点句，直接嵌入下一期主视频作证。","期末周实测结束后，直接晒脱敏后的真实复习进度记录或考后真实复盘截图，用真结果替代空口吹嘘。"],"pitfall":"晒任何微信或评论截图前必须彻底抹除头像、真实昵称、学校与 ToB 客户敏感信息，严守「脱敏边界与三红线」。","related_titles":["首屏硬证据","工具试吃与踩坑复盘","试吃装赠品与系列切片"],"updated_at":"2026-12-28"},{"page":20,"title":"试吃装赠品与系列切片","en_subtitle":"Sample Offer & Serialized Slicing","category_name":"人设与留粉","branch":"商业漏斗与内容复利","level":"核心概念","status":"已验证核心","aliases":["试吃装理论","信任货币漏斗","不一次掏空家底"],"targets":["针对我自己","针对视频受众"],"definition":"把公域每一条短视频与免费实用赠品当成“精准试吃装”，只吸引真正有痛点的目标用户进入私域与后续付费阶梯；同时把一整套大方法拆成多期连续剧切片释放，避免单期掏空家底。","boundary_in":"公域试吃装筛人逻辑、免费实用赠品设计、以及整套体系拆成系列切片的发布节奏。","boundary_out":"脱离变现目标的泛娱乐蹭热点、把 10 件事硬塞进 1 条视频讲完的透支式更新。","senses":[{"title":"轻试吃筛精准人进私域（商业漏斗入口）","target":"针对视频受众","desc":"像蛋糕店发一小块免费慕斯试吃一样，每一条公域视频都锚定“谁会为这个问题付费”，结尾给 1 个拿来就能用的实用赠品（如情绪梳理电线急救卡、AI 互动带背提示词），精准筛选有真实痛点的人自然进入私域、轻量工具包到高客单 1v1 交付。","mechanism":"免费实用赠品既是低门槛信任货币，又是天然过滤器——愿意领赠品并实测的人，付费转化意愿远高于泛娱乐吃瓜群众。"},{"title":"系列切片防一次掏空家底","target":"针对我自己","desc":"把一整套「AI 外置前额叶」拆成连续剧切片（理资料、互动带背、多目标减法表、情绪梳理电线、14 天成绩复盘），每期只讲透 1–2 个动作，大幅减轻单期创作能耗、拉长素材生命周期，同时给观众留下追更钩子。","mechanism":"单期贪大求全不仅把自己累崩，还会让观众消化不良；拆成系列切片既能复利变现，又能稳稳撑起 14 天赛季节奏。"}],"sources":[{"label":"小宇宙播客｜《鲁细细的商业思考》第 1 期｜《如何脱离职场赚到第一个 100 万？访谈了 100 个超级个体》（主播鲁细细 × 嘉宾 Toby）","detail":"系统阐述「短视频试吃装理论」与「先抓需求、29.9 元小步验证半成品 → 私域信任货币 → 高客单 1v1 问诊式交付」完整商业路径。"},{"label":"个人实录｜个人 IP 18 轮访谈实录（2026-12-27）＆ 创作者历史原话（2026-12-10）","detail":"明确走商业化路线不端格调，锁定「公域试吃装 + 实用赠品 → 私域 → 29.9 元轻量工具包 → 高客单 1v1/定制」漏斗，并坚持集中录素材后按系列切片持续释放、绝不一次掏空家底。"}],"applications":["每条主视频动笔前先写清 1 句话：这条视频的免费试吃装赠品是什么？筛的是哪一类具体痛点人群？","第 1 期主视频只讲透「互动带背 + 情绪梳理电线」2 个核心动作并送对应提示词卡，把多目标减法表与 14 天总成绩复盘明确留作下期切片预告。"],"pitfall":"严禁为了追虚高播放量去拍与个人核心痛点无关的泛娱乐段子，也不要把 5 个模块全塞进第 1 条视频里草草带过。","related_titles":["顶部一句导读与悬浮收藏卡","工具试吃与踩坑复盘","第三方社会证明"],"updated_at":"2026-12-28"},{"page":21,"title":"14天赛季与精力峰值随手录","en_subtitle":"14-Day Season & Peak Energy Capture","category_name":"个人心力与可持续生产","branch":"反无聊与低能耗运转","level":"核心概念","status":"已验证核心","aliases":["反无聊机制","弹性健康KPI","解放手机录制"],"targets":["针对我自己"],"definition":"专为随性作息与高功能“生活角色”定制的可持续生产节律——用 14 天主题实验替代枯燥重复日更，用电脑随手录屏与精力峰值集中拍摄替代反人性的固定钟点打卡。","boundary_in":"个人创作周期设计、精力峰值捕捉与设备分工原则。","boundary_out":"外部平台流量算法技巧、视频画面剪辑技法。","senses":[{"title":"14 天主题实验赛季（治无聊机制）","target":"针对我自己","desc":"不给自己套“无限期重复日更”的枷锁，而是每 14 天开启一轮具体、有新鲜感的现实实验（如第 1 赛季「用 AI 外置前额叶挑战期末周」），配套弹性健康节奏：每 14 天沉淀 3 条 1 分钟内随手碎片 + 1 条精品主视频 + 1 个实用赠品 + 1 个轻量转化钩子。","mechanism":"对高目标驱动人格而言，真正杀死创作的不是难度，而是毫无变化的重复劳动；14 天赛季既有明确通关闭环，又保证每两周就有新游戏可玩。"},{"title":"精力峰值随手录与解放手机（降阻力机制）","target":"针对我自己","desc":"彻底停用“每晚固定钟点打卡”这种反人性规矩。平时在电脑上用 AI 理资料、带背、梳理电线时，顺手开电脑录屏配蓝牙耳机留素材（零占用手机）；等自己精力高点、状态好时，集中 15 分钟把真人露脸主镜头一次拍完。","mechanism":"把创作从“需要额外腾出 3 小时正襟危坐的大工程”，拆解成“日常顺手留痕 + 15 分钟高能输出”，将启动阻力压到最低。"}],"sources":[{"label":"个人实录｜个人 IP 18 轮一对一访谈实录（2026-12-27）","detail":"明确提出：作息随性、固定钟点日程表反而会导致崩盘，对重复劳动极易感到无聊；手头已有电脑、手机、蓝牙耳机与支架，要求平时解放手机、主镜头单次占手机不超过 15 分钟，并亲自敲定 14 天赛季制与弹性健康节奏。"},{"label":"个人实录｜创作者历史原话（2026-12-10）","detail":"提出“集中录素材但绝不一次性掏空家底”，通过系列切片把单次精力峰值产出的素材拆成多期持续释放。"}],"applications":["日常电脑跑 AI 划重点、互动带背或情绪梳理电线时，顺手录 1–2 分钟屏幕过程存进当期素材池，不追求完美。","只挑自己思维活跃、想表达的精力高点架手机拍 15 分钟露脸串词，绝不在疲惫卡顿时硬逼自己开机。"],"pitfall":"严禁重新滑回“每晚 21:00 必须打卡”或“每天必须憋出一条新选题”的旧坑，守住 14 天弹性节奏。","related_titles":["露脸与录屏动效配比","生活角色以身作则","脱敏边界与三红线"],"updated_at":"2026-12-28"},{"page":22,"title":"生活角色以身作则","en_subtitle":"Life-Role Modeling & Self-Upgrade","category_name":"个人心力与可持续生产","branch":"身份认同与长期心智","level":"核心概念","status":"已验证核心","aliases":["生活角色OS","自我升级实录","不再删号心法"],"targets":["针对我自己"],"definition":"不把做自媒体当成额外硬挤时间的“演戏打工”，而是将其定义为自己真实人生里一个高功能“生活角色”——先用 AI 真治好自己的阅读困难、走神和情绪断流，顺手把真实升级过程拍成作品。","boundary_in":"以真实自我改善为底盘的个人 IP 定位、去割裂感心态与爱惜账号羽毛原则。","boundary_out":"硬装出来的虚假学霸/完美导师人设、脱离自己真实生活痛点的纯理论搬运。","senses":[{"title":"自我升级实录消解割裂感（不再因怕留蠢话而删号）","target":"针对我自己","desc":"彻底放弃装成“爱学习的好学生”或“永远正确的全知导师”，真实呈现一个有阅读困难、会贪多、会被消息打断节奏的普通人如何用 AI 武装自己。拍视频就是记录自己变强的副产品，消除“拍视频=额外打工”的内耗，也能坦然保留早期真实成长轨迹不再删号。","mechanism":"当内容与现实自我升级 100% 重合时，不需要耗费额外心力去演人设；就算当期流量普通，自己依然真实赚到了效率提升和问题解决。"}],"sources":[{"label":"个人实录｜个人 IP 18 轮一对一访谈实录（2026-12-27）","detail":"正式确立“ENTJ 3w4 驱动的「AI 外置前额叶」现实实验员”生活角色定位，明确三不做（不演爱学习好学生、不直晒 ToB 私密实盘、不做脱离生活的纯理论科普），并立下爱惜羽毛、不再删号原则。"}],"applications":["每次选题优先从自己当下这 14 天真实卡死的难题里挑（如期末周背书、情绪断流、多目标贪多），先自己跑通治好自己，再顺手录屏成片。","哪怕早期某条视频表达略显青涩，也把它当作「实验进化轨迹」保留在主页，绝不因事后挑刺冲动删号重开。"],"pitfall":"严禁为了讨好算法去演一个自己私下根本不认同的假人设，一旦演戏就会在 2 周内迅速厌倦弃坑。","related_titles":["14天赛季与精力峰值随手录","脱敏边界与三红线","工具试吃与踩坑复盘"],"updated_at":"2026-12-28"},{"page":23,"title":"脱敏边界与三红线","en_subtitle":"Privacy Guardrails & Three Red Lines","category_name":"个人心力与可持续生产","branch":"现实安全与隐私防线","level":"常用概念","status":"已验证核心","aliases":["三红线","机位安全锁","商业脱敏原则"],"targets":["针对我自己"],"definition":"在公域高频露脸输出之前，提前用物理机位规范和题材转化规则锁死现实生活与商业底盘的安全边界，确保创作走红后绝不反噬宿舍人际、校园声誉或 ToB 客户机密。","boundary_in":"拍摄物理机位安全区、校园与人际隐私红线、ToB 商业实盘通用化脱敏规则。","boundary_out":"为了隐私而彻底放弃真人露脸、或完全不敢分享真实生活细节的过度封闭。","senses":[{"title":"物理机位与题材安全锁（守住现实生活底盘）","target":"针对我自己","desc":"提前钉死 3 条不可触碰红线：不拍到舍友及宿舍公共区域、不挂学校实名也不吐槽学校或同学、不泄露任何 ToB 私密客户信息与业务实盘。机位固定对纯色墙面或个人书桌一角，把高门槛商业经验翻译成通用的生活与心理管理故事，既保活人感又零现实风险。","mechanism":"提前把安全规则固化成固定机位和发前检查动作，能彻底消除“万一暴露隐私怎么办”的隐性顾虑，让人可以放开手脚长期输出。"}],"sources":[{"label":"个人实录｜个人 IP 18 轮一对一访谈收口定稿（2026-12-27）","detail":"明确锁定三条不可触碰隐私与商业红线（不拍舍友与公共区 / 不挂学校实名与吐槽 / 不泄 ToB 私密客户实盘），并敲定固定纯色墙或个人书桌一角机位方案。"}],"applications":["架手机前养成固定动作：确认镜头取景框内只有纯色墙面或自己书桌一角，背景里绝不出现他人身影、快递单、校园标识或工作群窗口。","录屏演示前提前关闭微信/工作通知弹窗，凡需引用真实沟通冲突或商业方法论，一律脱敏改写为通用生活/学习场景后再拍。"],"pitfall":"哪怕是一闪而过的 1 秒录屏切屏或弹窗通知，也可能泄露客户名或真实身份；发布前必须全片快扫一遍屏幕四角与背景细节。","related_titles":["视觉锚点与签名","第三方社会证明","生活角色以身作则"],"updated_at":"2026-12-28"}],"recent_entries":[{"page":23,"title":"脱敏边界与三红线","category_name":"个人心力与可持续生产","definition":"在公域高频露脸输出之前，提前用物理机位规范和题材转化规则锁死现实生活与商业底盘的安全边界，确保创作走红后绝不反噬宿舍人际、校园声誉或 ToB 客户机密。","targets":["针对我自己"],"aliases":["三红线","机位安全锁","商业脱敏原则"],"branch":"现实安全与隐私防线","updated_at":"2026-12-28"},{"page":22,"title":"生活角色以身作则","category_name":"个人心力与可持续生产","definition":"不把做自媒体当成额外硬挤时间的“演戏打工”，而是将其定义为自己真实人生里一个高功能“生活角色”——先用 AI 真治好自己的阅读困难、走神和情绪断流，顺手把真实升级过程拍成作品。","targets":["针对我自己"],"aliases":["生活角色OS","自我升级实录","不再删号心法"],"branch":"身份认同与长期心智","updated_at":"2026-12-28"},{"page":20,"title":"试吃装赠品与系列切片","category_name":"人设与留粉","definition":"把公域每一条短视频与免费实用赠品当成“精准试吃装”，只吸引真正有痛点的目标用户进入私域与后续付费阶梯；同时把一整套大方法拆成多期连续剧切片释放，避免单期掏空家底。","targets":["针对我自己","针对视频受众"],"aliases":["试吃装理论","信任货币漏斗","不一次掏空家底"],"branch":"商业漏斗与内容复利","updated_at":"2026-12-28"},{"page":19,"title":"第三方社会证明","category_name":"人设与留粉","definition":"不靠创作者自己王婆卖瓜，而是直接把脱敏后的真实聊天反馈原图、评论区真实追问、过往高赞数据或实测成绩记录截屏亮在画面里，借第三方的嘴替自己证明价值。","targets":["针对视频受众"],"aliases":["微信反馈截图","旧爆款背书","旁证原图"],"branch":"信任背书与说服力","updated_at":"2026-12-28"},{"page":17,"title":"视听刷新节拍","category_name":"听觉与节奏","definition":"在视频播放过程中，每隔 4–8 秒给观众提供一个自然、有逻辑的画面信息刷新动作（切卡片、高亮重点词、网页滚动或切换画中画），既防止画面一动不动导致流失，又避免 2 秒狂切制造焦虑。","targets":["针对视频受众"],"aliases":["4-8秒微刷新","切镜密度","画面防走神"],"branch":"视觉刷新与留存节奏","updated_at":"2026-12-28"},{"page":16,"title":"物理交互拟音","category_name":"听觉与节奏","definition":"在屏幕打字、滑动滑块、卡片弹出或翻页等微观操作节点上，精准叠加极轻、极真实的物理拟音（键盘声、纸张翻页声、轻柔提示音），用细腻解压的听觉质感替代廉价吵闹的综艺音效。","targets":["针对视频受众"],"aliases":["ASMR音效","打字翻牌声","综艺音效避坑"],"branch":"微观音效与质感拉开","updated_at":"2026-12-28"},{"page":15,"title":"章节换曲与呼吸留白","category_name":"听觉与节奏","definition":"将背景音乐稳压在人声之下，并在视频情绪或大章节切换时主动更换曲风，同时在关键大节点之间留出 1.5–2 秒纯音乐停顿，用听觉给大脑划分清晰章节并提供消化金句的呼吸空间。","targets":["针对视频受众"],"aliases":["BGM换轨","1.5秒呼吸停顿","章节过渡卡"],"branch":"音乐情绪与结构转场","updated_at":"2026-12-28"},{"page":13,"title":"顶部一句导读与悬浮收藏卡","category_name":"画面与视觉","definition":"在演示界面操作或分享提示词/清单时，通过屏幕顶部的极简单句导读替观众实时翻译动作，并在下半屏持续悬浮排版清晰的一页纸清单卡，同时实现零理解负担与高截屏收藏率。","targets":["针对视频受众"],"aliases":["顶部黑字导读","截屏收藏卡","悬浮指令卡"],"branch":"操作导读与收藏转化","updated_at":"2026-12-28"},{"page":12,"title":"极简信息流动画","category_name":"画面与视觉","definition":"用极简几何线条、数据块汇聚、节点高亮和干净排版动态呈现抽象逻辑，把原本枯燥烧脑的系统架构或心理机制翻译成一眼看懂的高审美动态画面，并用代码模板实现批量复用。","targets":["针对我自己","针对视频受众"],"aliases":["Remotion动画","黑底流程图","代码动效"],"branch":"视觉表达与代码提效","updated_at":"2026-12-28"},{"page":11,"title":"角落圆形画中画与抠像","category_name":"画面与视觉","definition":"在演示全屏电脑录屏、网页界面或流程图卡片时，将真人出镜缩小为角落圆形小窗或实时人物抠像叠加在画面边缘，在不遮挡核心演示区的前提下持续保持眼神交流与情绪感染力。","targets":["针对视频受众"],"aliases":["画中画","圆窗露脸","左下角抠像"],"branch":"画面构图与同屏交互","updated_at":"2026-12-28"},{"page":10,"title":"露脸与录屏动效配比","category_name":"画面与视觉","definition":"在单条口播实测视频中，将真人出镜比例严格控制在 25%–30%（集中在开场、关键转折与角落画中画），其余 70%–75% 交给电脑实操录屏与极简代码动效，兼顾活人信任度、高信息密度与极低拍摄能耗。","targets":["针对我自己","针对视频受众"],"aliases":["30/70配比","半口播配比","低能耗露脸"],"branch":"画面配比与拍摄流","updated_at":"2026-12-28"},{"page":9,"title":"视觉锚点与签名","category_name":"画面与视觉","definition":"在每条视频画面的固定位置保留一个高度克制、长期不变的个人视觉符号，让观众在高速滑动的信息流里 0.5 秒认出是你，持续积累账号辨识度与防搬运资产。","targets":["针对视频受众"],"aliases":["右下角水印","视觉锤","品牌签名"],"branch":"视觉基调与个人识别","updated_at":"2026-12-28"},{"page":7,"title":"鱼骨式主干骨架","category_name":"心理与叙事","definition":"将 3–6 分钟中长视频的主线拆成 1 根贯穿到底的清晰鱼脊，再在鱼脊上挂出 3–4 根环环相扣的鱼刺模块（反差背景 → 底层机制 → 亲历实测 → 复盘与赠品），既保证高信息密度又不散乱跑题。","targets":["针对我自己","针对视频受众"],"aliases":["鱼骨脚本","四段推进骨架","填空式写稿"],"branch":"中长视频叙事结构","updated_at":"2026-12-28"},{"page":6,"title":"日常类比翻译","category_name":"心理与叙事","definition":"把抽象的心理学、脑科学或系统工程概念，翻译成日常生活里 1 秒就能脑补出画面的具体比喻，把外行观众的理解门槛降到零，同时也把自己的混沌感受具象成可操作动作。","targets":["针对我自己","针对视频受众"],"aliases":["大白话翻译","生活类比","去术语化"],"branch":"大众破圈表达","updated_at":"2026-12-28"},{"page":5,"title":"认知重构","category_name":"心理与叙事","definition":"不靠空洞鸡汤安慰，而是用 1 个无法反驳的简单常识、直观数学计算或视角翻转，当场拆穿当事人原本的灾难化旧念头，制造“啊哈一下被点醒”的情绪拐点。","targets":["针对视频受众"],"aliases":["拆穿焦虑","啊哈时刻","概率换算反转"],"branch":"核心转折与共鸣引爆","updated_at":"2026-12-28"},{"page":4,"title":"反常识痛点切口","category_name":"心理与叙事","definition":"不顺着大众惯常的自我指责去说教“你要自律、你要坚持”，而是第一句就把表面羞耻翻案成客观的底层机制问题，瞬间卸掉防御心理并制造强好奇。","targets":["针对我自己","针对视频受众"],"aliases":["替观众翻案","反说教开场","卸防御钩子"],"branch":"开篇留存与心理破防","updated_at":"2026-12-28"},{"page":3,"title":"首屏硬证据","category_name":"心理与叙事","definition":"视频开篇前 2–7 秒彻底砍掉寒暄、自我介绍和背景铺垫，直接甩出一张高颜值的数据海报、真实结果截图或原帖证据，在观众手指准备划走的瞬间建立专业信任与强预期。","targets":["针对视频受众"],"aliases":["首秒证据贴片","开篇成绩单","三秒建立信任"],"branch":"开篇留存与第一印象","updated_at":"2026-12-28"},{"page":21,"title":"14天赛季与精力峰值随手录","category_name":"个人心力与可持续生产","definition":"专为随性作息与高功能“生活角色”定制的可持续生产节律——用 14 天主题实验替代枯燥重复日更，用电脑随手录屏与精力峰值集中拍摄替代反人性的固定钟点打卡。","targets":["针对我自己"],"aliases":["反无聊机制","弹性健康KPI","解放手机录制"],"branch":"反无聊与低能耗运转","updated_at":"2026-12-28"},{"page":18,"title":"工具试吃与踩坑复盘","category_name":"人设与留粉","definition":"在单条内容中刻意设计「前段实用工具演示（拿赞和收藏） + 后段个人真实踩坑与锐利认知复盘（拿关注和信任）」的双层结构，彻底解决 AI 工具类账号“数据很高但涨不了粉”的顽疾。","targets":["针对视频受众"],"aliases":["只赞不粉","赞藏粉比","双层留粉结构"],"branch":"流量承接与涨粉机制","updated_at":"2026-12-28"},{"page":14,"title":"语速与气口","category_name":"听觉与节奏","definition":"口播视频中每分钟输出的中文字数与句间换气停顿（气口）的保留尺度。它直接决定了观众在 3 秒内对你的心理定位——是“可信赖的聪明朋友”，还是“急着推销的广告商”。","targets":["针对视频受众"],"aliases":["语速WPM","气口剪辑","播音腔避坑"],"branch":"人声表达与听觉舒适度","updated_at":"2026-12-28"},{"page":8,"title":"统一色调与底色分层","category_name":"画面与视觉","definition":"整个账号锁定克制统一的主视觉色系，并在单条视频内部用「不同底色」严格区分不同信息层级，让视觉本身承担“目录导航”和“审美定调”双重功能。","targets":["针对视频受众"],"aliases":["暗黑风","配色规范","黑白底切换"],"branch":"视觉基调与版式层级","updated_at":"2026-12-28"},{"page":2,"title":"正反馈","category_name":"心理与叙事","definition":"使用视频中展示的方法、工具或看完一段完整论证后，当事人在极短时间内同时获得「肉眼可见的外部进展信号」与「心理上实际、直观的轻松感与掌控感」，从而形成“做了 → 爽了 → 还想继续或分享”的自我强化闭环。","targets":["针对我自己","针对视频受众"],"aliases":["即时爽感","情绪闭环","推进反馈"],"branch":"情绪与动力机制","updated_at":"2026-12-28"}],"guides":[{"title":"开篇前 10 秒防滑走组合","step_titles":["首屏硬证据","反常识痛点切口","统一色调与底色分层","视听刷新节拍"]},{"title":"25–30 秒实用赠品演示组合","step_titles":["正反馈","认知重构","顶部一句导读与悬浮收藏卡","物理交互拟音"]},{"title":"根治只赞不粉留粉组合","step_titles":["工具试吃与踩坑复盘","章节换曲与呼吸留白","统一色调与底色分层","试吃装赠品与系列切片"]},{"title":"零内耗持续出片防崩盘组合","step_titles":["14天赛季与精力峰值随手录","露脸与录屏动效配比","生活角色以身作则","脱敏边界与三红线"]}]};
+
+    const params = new URLSearchParams(window.location.search);
+    const TOKEN = params.get("token") || "";
+    const STORAGE_KEY = "storyteller_cog_dict_last_page_v2";
+    const DATA_CACHE_KEY = "storyteller_cog_dict_data_cache_v1";
+
+    let DATA = null;
+    let currentPage = 1;
+    let pageHistory = [];
+    let drawerTab = "toc";
+    let currentFilter = "all";
+    let scrubPendingPage = 1;
+    let isAnimating = false;
+
+    const viewportEl = document.getElementById("bookViewport");
+    const activeLayer = document.getElementById("pageActive");
+    const underLayer = document.getElementById("pageUnder");
+    const activeInner = document.getElementById("activeInner");
+    const underInner = document.getElementById("underInner");
+    const underShade = document.getElementById("underShade");
+
+    function esc(s) {
+      return String(s || "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+    }
+    function targetTag(t) {
+      return `<span class="tag ${t === "针对视频受众" ? "tag-aud" : "tag-self"}">${esc(t)}</span>`;
+    }
+    function haptic() {
+      try { window.Telegram?.WebApp?.HapticFeedback?.selectionChanged(); } catch (_) {}
+    }
+    function getEntryByPage(p) {
+      return (DATA && p >= 2) ? (DATA.entries[p - 2] || null) : null;
+    }
+    function getSavedLastPage() {
+      try {
+        const v = Number(localStorage.getItem(STORAGE_KEY) || "0");
+        if (DATA && v >= 2 && v <= DATA.total_pages) return v;
+      } catch (_) {}
+      return 0;
+    }
+    function saveLastPage(p) {
+      if (p >= 2) { try { localStorage.setItem(STORAGE_KEY, String(p)); } catch (_) {} }
+    }
+
+    function buildPageHtml(p) {
+      if (!DATA) return "";
+      if (p === 1) {
+        const savedPage = getSavedLastPage();
+        const savedEntry = savedPage ? getEntryByPage(savedPage) : null;
+        const resumeHtml = savedEntry ? `
+          <div class="resume-bar" onclick="jumpToPage(${savedPage}, true)">
+            <span>🔖 继续上次阅读：第 ${savedPage} 页 · ${esc(savedEntry.title)}</span>
+            <span>继续 ›</span>
+          </div>` : "";
+
+        const recentHtml = (DATA.recent_entries || []).slice(0, 6).map(e => `
+          <div class="entry-card" onclick="jumpToPage(${e.page}, true)">
+            <div class="ec-top">
+              <div class="ec-title">${esc(e.title)}</div>
+              <span class="page-badge">第 ${e.page} 页</span>
+            </div>
+            <div class="ec-desc">${esc(e.definition)}</div>
+            <div class="ec-meta">
+              <div class="tags">
+                <span class="tag tag-cat">${esc(e.category_name)}</span>
+                ${(e.targets || []).map(targetTag).join("")}
+              </div>
+              <span>${esc(e.updated_at)}</span>
+            </div>
+          </div>`).join("");
+
+        const catChipsHtml = (DATA.categories || []).map(cat => {
+          const items = DATA.entries.filter(e => e.category_name === cat.name);
+          if (!items.length) return "";
+          return `
+            <div class="cat-chip-card" onclick="jumpToPage(${items[0].page}, true)">
+              <div class="cat-chip-name">${esc(cat.name)}</div>
+              <div class="cat-chip-meta">${items.length} 概念 · 第 ${items[0].page}–${items[items.length - 1].page} 页</div>
+            </div>`;
+        }).join("");
+
+        return `
+          <div class="cover-banner">
+            <div class="cover-kicker">动态百科电子书 · 共 ${DATA.total_pages} 页</div>
+            <div class="cover-title">认知与视频概念词典</div>
+            <div class="cover-desc">一页一概念，按住左右拖滑真实翻页，也可从目录、门类或底栏页码滑块随时直达。</div>
+            <div class="cover-actions">
+              <button class="cover-cta" onclick="animateTurn(1)">翻开第 2 页 →</button>
+              <button class="cover-cta ghost" onclick="openDrawer('toc')">全书目录</button>
+            </div>
+          </div>
+          ${resumeHtml}
+          <div class="sec-head">
+            <div class="sec-title">最新更新概念</div>
+            <div class="sec-sub" onclick="openDrawer('recent')" style="color:var(--accent);font-weight:700;cursor:pointer;">查看全部 ›</div>
+          </div>
+          <div class="recent-list">${recentHtml}</div>
+          <div class="sec-head" style="margin-top:16px;">
+            <div class="sec-title">按门类直翻</div>
+            <div class="sec-sub">点卡片直达该章首页</div>
+          </div>
+          <div class="cat-grid">${catChipsHtml}</div>
+          <div class="swipe-hint">← 按住向左滑掀开书页，翻到第 2 页</div>`;
+      }
+
+      const e = getEntryByPage(p);
+      if (!e) return "";
+      const hasFull = Array.isArray(e.senses);
+      const nextTitle = getEntryByPage(p + 1)?.title || "";
+      const prevTitle = p === 2 ? "首页" : (getEntryByPage(p - 1)?.title || "");
+      const tip = nextTitle ? `← 左滑掀开本页，翻至：${esc(nextTitle)}` : `已是最后一页（右滑合回：${esc(prevTitle)}）`;
+
+      if (!hasFull) {
+        ensureEntryFull(p);
+        return `
+          <div class="page-folio">
+            <span>${esc(e.category_name)} › ${esc(e.branch)}</span>
+            <span class="page-badge">第 ${e.page} 页</span>
+          </div>
+          <div class="hero-box">
+            <span class="tag tag-cat">${esc(e.category_name)}</span>
+            <div class="hero-title">${esc(e.title)}</div>
+            <div class="hero-meta">
+              <div><strong>常见别名：</strong>${esc((e.aliases || []).join(" / "))}</div>
+              <div><strong>更新日期：</strong>${esc(e.updated_at)}</div>
+            </div>
+          </div>
+          <div class="sec-head"><div class="sec-title">概念本质</div></div>
+          <div class="box">${esc(e.definition)}</div>
+          <div class="empty" style="padding:18px 12px;">正在展开细分义项与实证出处…</div>
+          <div class="swipe-hint">${tip}</div>`;
+      }
+
+      const sensesHtml = (e.senses || []).map(s => `
+        <div class="sense-item">
+          <div class="sense-head">
+            <div class="sense-name">${esc(s.title)}</div>
+            ${targetTag(s.target)}
+          </div>
+          <div>${esc(s.desc)}</div>
+          <div class="sense-mech">底层机制：${esc(s.mechanism)}</div>
+        </div>`).join("");
+      const sourcesHtml = (e.sources || []).map(s => `
+        <div class="src-item">
+          <div class="src-label">出处：${esc(s.label)}</div>
+          <div class="src-detail">${esc(s.detail)}</div>
+        </div>`).join("");
+      const appsHtml = (e.applications || []).map(a => `<p class="app-p">• ${esc(a)}</p>`).join("");
+      const relHtml = (e.related_titles || []).map(t =>
+        `<span class="step-link" onclick="jumpByTitle('${esc(t)}')">${esc(t)}</span>`
+      ).join("");
+
+      return `
+        <div class="page-folio">
+          <span>${esc(e.category_name)} › ${esc(e.branch)}</span>
+          <span class="page-badge">第 ${e.page} 页</span>
+        </div>
+        <div class="hero-box">
+          <span class="tag tag-cat">${esc(e.category_name)} · ${esc(e.level)}</span>
+          <div class="hero-title">${esc(e.title)}</div>
+          <div class="hero-en">${esc(e.en_subtitle)}</div>
+          <div class="hero-meta">
+            <div><strong>常见别名：</strong>${esc((e.aliases || []).join(" / "))}</div>
+            <div><strong>更新日期：</strong>${esc(e.updated_at)}　｜　<strong>状态：</strong>${esc(e.status)}</div>
+          </div>
+        </div>
+        <div class="sec-head"><div class="sec-title">概念本质与收录边界</div></div>
+        <div class="box">
+          <div>${esc(e.definition)}</div>
+          <div class="boundary">
+            <div><strong>收录：</strong>${esc(e.boundary_in)}</div>
+            <div style="margin-top:4px;"><strong>不收：</strong>${esc(e.boundary_out)}</div>
+          </div>
+        </div>
+        <div class="sec-head"><div class="sec-title">细分义项与归属</div></div>
+        ${sensesHtml}
+        <div class="sec-head"><div class="sec-title">实证出处与拉片细拆</div></div>
+        ${sourcesHtml}
+        <div class="sec-head"><div class="sec-title">专属实操与避坑红线</div></div>
+        <div class="box">
+          ${appsHtml}
+          <div class="pitfall"><strong>避坑红线：</strong>${esc(e.pitfall)}</div>
+        </div>
+        ${relHtml ? `<div class="sec-head"><div class="sec-title">相关参见（点词直跳）</div></div><div class="box"><div class="rel-row">${relHtml}</div></div>` : ""}
+        <div class="swipe-hint">${tip}</div>`;
+    }
+
+    function syncChrome() {
+      if (!DATA) return;
+      const total = DATA.total_pages;
+      const e = getEntryByPage(currentPage);
+      document.getElementById("brandSub").textContent = currentPage === 1 ? `首页 · ${DATA.entries.length} 概念` : (e?.category_name || "");
+      document.getElementById("pageMeterText").textContent = `第 ${currentPage} / ${total} 页 ▾`;
+      document.getElementById("pageMeterFill").style.width = `${Math.max(4, Math.round((currentPage / total) * 100))}%`;
+      document.getElementById("prevBtn").disabled = currentPage <= 1;
+      document.getElementById("nextBtn").disabled = currentPage >= total;
+      document.getElementById("btnBackPrev").style.display = pageHistory.length > 0 ? "inline-flex" : "none";
+      if (currentPage >= 2) saveLastPage(currentPage);
+    }
+
+    function resetLayers() {
+      activeLayer.style.transition = "";
+      activeLayer.style.transform = "";
+      activeLayer.className = "page-layer is-active";
+      underLayer.style.transition = "";
+      underLayer.style.transform = "";
+      underLayer.className = "page-layer is-under";
+      underShade.style.transition = "";
+      underShade.style.opacity = "0";
+      isAnimating = false;
+    }
+
+    function renderImmediate(p) {
+      currentPage = Math.max(1, Math.min(DATA.total_pages, p));
+      activeInner.innerHTML = buildPageHtml(currentPage);
+      activeLayer.scrollTop = 0;
+      resetLayers();
+      syncChrome();
+    }
+
+    /* Realistic 3D Spine Page-Flip Animation (Button or Jump) */
+    function turnToPageAnimated(targetPage, pushHistory = false) {
+      if (!DATA || isAnimating) return;
+      const nextP = Math.max(1, Math.min(DATA.total_pages, targetPage));
+      if (nextP === currentPage) return;
+      if (pushHistory) {
+        pageHistory.push(currentPage);
+        if (pageHistory.length > 20) pageHistory.shift();
+      }
+      isAnimating = true;
+      haptic();
+      const goingNext = nextP > currentPage;
+
+      if (goingNext) {
+        underInner.innerHTML = buildPageHtml(nextP);
+        underLayer.scrollTop = 0;
+        underLayer.style.transition = "none";
+        underLayer.style.transform = "scale(0.988)";
+        underShade.style.transition = "none";
+        underShade.style.opacity = "0.9";
+
+        activeLayer.className = "page-layer is-turning";
+        activeLayer.style.transition = "none";
+        activeLayer.style.transform = "rotateY(0deg)";
+        void activeLayer.offsetWidth;
+
+        const dur = "420ms cubic-bezier(0.25, 0.82, 0.25, 1)";
+        activeLayer.style.transition = `transform ${dur}`;
+        underLayer.style.transition = `transform ${dur}`;
+        underShade.style.transition = `opacity ${dur}`;
+
+        activeLayer.style.transform = "rotateY(-88deg)";
+        underLayer.style.transform = "scale(1)";
+        underShade.style.opacity = "0";
+
+        setTimeout(() => {
+          currentPage = nextP;
+          activeInner.innerHTML = underInner.innerHTML;
+          activeLayer.scrollTop = 0;
+          resetLayers();
+          syncChrome();
+        }, 430);
+      } else {
+        underInner.innerHTML = activeInner.innerHTML;
+        underLayer.scrollTop = activeLayer.scrollTop;
+        underLayer.style.transition = "none";
+        underLayer.style.transform = "scale(1)";
+        underShade.style.transition = "none";
+        underShade.style.opacity = "0";
+
+        activeInner.innerHTML = buildPageHtml(nextP);
+        activeLayer.scrollTop = 0;
+        activeLayer.className = "page-layer is-turning";
+        activeLayer.style.transition = "none";
+        activeLayer.style.transform = "rotateY(-88deg)";
+        void activeLayer.offsetWidth;
+
+        const dur = "420ms cubic-bezier(0.25, 0.82, 0.25, 1)";
+        activeLayer.style.transition = `transform ${dur}`;
+        underLayer.style.transition = `transform ${dur}`;
+        underShade.style.transition = `opacity ${dur}`;
+
+        activeLayer.style.transform = "rotateY(0deg)";
+        underLayer.style.transform = "scale(0.988)";
+        underShade.style.opacity = "0.85";
+
+        setTimeout(() => {
+          currentPage = nextP;
+          resetLayers();
+          syncChrome();
+        }, 430);
+      }
+    }
+
+    function animateTurn(delta) {
+      if (!DATA) return;
+      turnToPageAnimated(currentPage + delta, false);
+    }
+    function jumpToPage(p, pushHistory = false) {
+      turnToPageAnimated(p, pushHistory);
+    }
+    function goBackHistory() {
+      if (!pageHistory.length || isAnimating) return;
+      const prev = pageHistory.pop();
+      turnToPageAnimated(prev, false);
+    }
+    function jumpByTitle(title) {
+      if (!DATA) return;
+      const found = DATA.entries.find(e => e.title === title);
+      if (found) {
+        closeDrawer();
+        turnToPageAnimated(found.page, true);
+      }
+    }
+
+    /* Interactive Finger-Follow Paper Drag Gesture */
+    let drag = null;
+
+    viewportEl.addEventListener("touchstart", (ev) => {
+      if (!DATA || isAnimating || ev.touches.length !== 1) return;
+      if (ev.target.closest("input, textarea, button")) return;
+      const t = ev.touches[0];
+      drag = {
+        startX: t.clientX,
+        startY: t.clientY,
+        startTime: Date.now(),
+        lock: null, // 'x' | 'y'
+        dir: 0,     // +1 next, -1 prev
+        prepared: false,
+        dx: 0,
+      };
+    }, { passive: true });
+
+    viewportEl.addEventListener("touchmove", (ev) => {
+      if (!drag || ev.touches.length !== 1) return;
+      const t = ev.touches[0];
+      const dx = t.clientX - drag.startX;
+      const dy = t.clientY - drag.startY;
+
+      if (!drag.lock) {
+        if (Math.abs(dx) < 9 && Math.abs(dy) < 9) return;
+        if (Math.abs(dx) > Math.abs(dy) * 1.25) {
+          drag.lock = "x";
+        } else {
+          drag.lock = "y";
+          return;
+        }
+      }
+      if (drag.lock !== "x") return;
+
+      const wantDir = dx < 0 ? 1 : -1;
+      const targetP = currentPage + wantDir;
+      if (targetP < 1 || targetP > DATA.total_pages) return;
+
+      ev.preventDefault();
+      drag.dx = dx;
+      const w = viewportEl.clientWidth || 390;
+
+      if (!drag.prepared || drag.dir !== wantDir) {
+        drag.dir = wantDir;
+        drag.prepared = true;
+        if (wantDir === 1) {
+          underInner.innerHTML = buildPageHtml(targetP);
+          underLayer.scrollTop = 0;
+          activeLayer.className = "page-layer is-turning";
+          activeLayer.style.transition = "none";
+          underLayer.style.transition = "none";
+          underShade.style.transition = "none";
+        } else {
+          underInner.innerHTML = activeInner.innerHTML;
+          underLayer.scrollTop = activeLayer.scrollTop;
+          activeInner.innerHTML = buildPageHtml(targetP);
+          activeLayer.scrollTop = 0;
+          activeLayer.className = "page-layer is-turning";
+          activeLayer.style.transition = "none";
+          underLayer.style.transition = "none";
+          underShade.style.transition = "none";
+        }
+      }
+
+      if (drag.dir === 1) {
+        const progress = Math.min(1, Math.max(0, -dx / (w * 0.85)));
+        const deg = -(progress * 88);
+        activeLayer.style.transform = `rotateY(${deg}deg)`;
+        underLayer.style.transform = `scale(${0.988 + 0.012 * progress})`;
+        underShade.style.opacity = String(0.9 * (1 - progress));
+      } else {
+        const progress = Math.min(1, Math.max(0, dx / (w * 0.85)));
+        const deg = -88 * (1 - progress);
+        activeLayer.style.transform = `rotateY(${deg}deg)`;
+        underLayer.style.transform = `scale(${1 - 0.012 * progress})`;
+        underShade.style.opacity = String(0.85 * progress);
+      }
+    }, { passive: false });
+
+    function finishDrag() {
+      if (!drag) return;
+      const d = drag;
+      drag = null;
+      if (d.lock !== "x" || !d.prepared) return;
+
+      isAnimating = true;
+      const w = viewportEl.clientWidth || 390;
+      const dt = Math.max(1, Date.now() - d.startTime);
+      const velocity = Math.abs(d.dx) / dt;
+      const commit = Math.abs(d.dx) > w * 0.18 || (velocity > 0.32 && Math.abs(d.dx) > 26);
+      const dur = "300ms cubic-bezier(0.25, 0.82, 0.25, 1)";
+
+      activeLayer.style.transition = `transform ${dur}`;
+      underLayer.style.transition = `transform ${dur}`;
+      underShade.style.transition = `opacity ${dur}`;
+
+      if (d.dir === 1) {
+        if (commit) {
+          haptic();
+          activeLayer.style.transform = "rotateY(-88deg)";
+          underLayer.style.transform = "scale(1)";
+          underShade.style.opacity = "0";
+          setTimeout(() => {
+            currentPage += 1;
+            activeInner.innerHTML = underInner.innerHTML;
+            activeLayer.scrollTop = 0;
+            resetLayers();
+            syncChrome();
+          }, 310);
+        } else {
+          activeLayer.style.transform = "rotateY(0deg)";
+          underLayer.style.transform = "scale(0.988)";
+          underShade.style.opacity = "0.9";
+          setTimeout(() => resetLayers(), 310);
+        }
+      } else {
+        if (commit) {
+          haptic();
+          activeLayer.style.transform = "rotateY(0deg)";
+          underLayer.style.transform = "scale(0.988)";
+          underShade.style.opacity = "0.85";
+          setTimeout(() => {
+            currentPage -= 1;
+            resetLayers();
+            syncChrome();
+          }, 310);
+        } else {
+          activeLayer.style.transform = "rotateY(-88deg)";
+          underLayer.style.transform = "scale(1)";
+          underShade.style.opacity = "0";
+          setTimeout(() => {
+            activeInner.innerHTML = underInner.innerHTML;
+            activeLayer.scrollTop = underLayer.scrollTop;
+            resetLayers();
+          }, 310);
+        }
+      }
+    }
+
+    viewportEl.addEventListener("touchend", finishDrag, { passive: true });
+    viewportEl.addEventListener("touchcancel", finishDrag, { passive: true });
+
+    /* Drawer & Scrubber */
+    function openDrawer(tab = "toc") {
+      document.getElementById("drawerOverlay").classList.remove("hidden");
+      switchDrawerTab(tab);
+      if (tab === "search") setTimeout(() => document.getElementById("drawerSearchInput")?.focus(), 80);
+    }
+    function closeDrawer() { document.getElementById("drawerOverlay").classList.add("hidden"); }
+    function switchDrawerTab(tab) {
+      drawerTab = tab;
+      document.getElementById("dtabToc").classList.toggle("active", tab === "toc");
+      document.getElementById("dtabRecent").classList.toggle("active", tab === "recent");
+      document.getElementById("dtabSearch").classList.toggle("active", tab === "search");
+      document.getElementById("drawerTitle").textContent = tab === "toc" ? "全书目录" : tab === "recent" ? "最新更新" : "搜词与筛选";
+      document.getElementById("drawerSearchControls").classList.toggle("hidden", tab !== "search");
+      renderDrawerContent();
+    }
+    function setFilter(val) {
+      currentFilter = val;
+      document.querySelectorAll("#drawerFilterRow .pill").forEach(el => el.classList.toggle("active", el.dataset.target === val));
+      renderDrawerContent();
+    }
+    function renderDrawerContent() {
+      if (!DATA) return;
+      const box = document.getElementById("drawerContent");
+      if (drawerTab === "toc") {
+        const homeRow = `
+          <div class="cat-box" style="padding:6px 8px;">
+            <div class="toc-row ${currentPage === 1 ? "current" : ""}" onclick="closeDrawer(); jumpToPage(1, true)">
+              <span class="toc-title">🏠 首页 · 最新更新与门类入口</span>
+              <span class="toc-page">第 1 页</span>
+            </div>
+          </div>`;
+        const catsHtml = DATA.categories.map(cat => {
+          const items = DATA.entries.filter(e => e.category_name === cat.name);
+          return `
+            <div class="cat-box">
+              <div class="cat-head">
+                <span class="cat-name">${esc(cat.name)}</span>
+                <span class="cat-count">第 ${items[0]?.page || "-"}–${items[items.length - 1]?.page || "-"} 页</span>
+              </div>
+              ${items.map(e => `
+                <div class="toc-row ${currentPage === e.page ? "current" : ""}" onclick="closeDrawer(); jumpToPage(${e.page}, true)">
+                  <span class="toc-title">${esc(e.title)}</span>
+                  <div class="toc-right">
+                    ${(e.targets || []).map(t => `<span class="tag ${t === "针对视频受众" ? "tag-aud" : "tag-self"}">${t === "针对视频受众" ? "受众" : "自己"}</span>`).join("")}
+                    <span class="toc-page">第 ${e.page} 页</span>
+                  </div>
+                </div>`).join("")}
+            </div>`;
+        }).join("");
+        const guidesHtml = (DATA.guides || []).length ? `
+          <div class="sec-head"><div class="sec-title">常用实战组合</div></div>
+          ${DATA.guides.map(g => `
+            <div class="guide-card">
+              <div class="guide-title">${esc(g.title)}</div>
+              <div class="guide-steps">
+                ${g.step_titles.map((t, i) => `
+                  <span class="step-link" onclick="jumpByTitle('${esc(t)}')">${esc(t)}</span>
+                  ${i < g.step_titles.length - 1 ? '<span class="step-arrow">→</span>' : ""}`).join("")}
+              </div>
+            </div>`).join("")}` : "";
+        box.innerHTML = homeRow + catsHtml + guidesHtml;
+        return;
+      }
+      if (drawerTab === "recent") {
+        box.innerHTML = `<div class="recent-list">${DATA.recent_entries.map(e => `
+          <div class="entry-card" onclick="closeDrawer(); jumpToPage(${e.page}, true)">
+            <div class="ec-top"><div class="ec-title">${esc(e.title)}</div><span class="page-badge">第 ${e.page} 页</span></div>
+            <div class="ec-desc">${esc(e.definition)}</div>
+            <div class="ec-meta"><div class="tags"><span class="tag tag-cat">${esc(e.category_name)}</span>${(e.targets || []).map(targetTag).join("")}</div><span>${esc(e.updated_at)}</span></div>
+          </div>`).join("")}</div>`;
+        return;
+      }
+      const q = (document.getElementById("drawerSearchInput")?.value || "").trim().toLowerCase();
+      const matched = DATA.entries.filter(e => {
+        if (currentFilter !== "all" && !(e.targets || []).includes(currentFilter)) return false;
+        if (!q) return true;
+        return [e.title, e.category_name, e.branch, e.definition, ...(e.aliases || [])].join(" ").toLowerCase().includes(q);
+      });
+      box.innerHTML = matched.length ? `<div class="recent-list">${matched.map(e => `
+        <div class="entry-card" onclick="closeDrawer(); jumpToPage(${e.page}, true)">
+          <div class="ec-top"><div class="ec-title">${esc(e.title)}</div><span class="page-badge">第 ${e.page} 页</span></div>
+          <div class="ec-desc">${esc(e.definition)}</div>
+          <div class="ec-meta"><div class="tags"><span class="tag tag-cat">${esc(e.category_name)}</span>${(e.targets || []).map(targetTag).join("")}</div><span>${esc(e.updated_at)}</span></div>
+        </div>`).join("")}</div>` : `<div class="empty">没有找到匹配的概念</div>`;
+    }
+
+    function openScrubber() {
+      if (!DATA) return;
+      const range = document.getElementById("scrubRange");
+      range.min = 1;
+      range.max = DATA.total_pages;
+      range.value = currentPage;
+      updateScrubPreview(currentPage);
+      document.getElementById("scrubberOverlay").classList.remove("hidden");
+    }
+    function closeScrubber() { document.getElementById("scrubberOverlay").classList.add("hidden"); }
+    function updateScrubPreview(p) {
+      scrubPendingPage = p;
+      document.getElementById("scrubBadge").textContent = `第 ${p} 页`;
+      if (p === 1) {
+        document.getElementById("scrubName").textContent = "首页 · 最新更新与入口";
+        document.getElementById("scrubSub").textContent = `共 ${DATA.entries.length} 个概念`;
+      } else {
+        const e = getEntryByPage(p);
+        document.getElementById("scrubName").textContent = e ? e.title : `第 ${p} 页`;
+        document.getElementById("scrubSub").textContent = e ? `${e.category_name} › ${e.branch}` : "";
+      }
+    }
+    function jumpScrub(p) {
+      const clamped = Math.max(1, Math.min(DATA.total_pages, p));
+      document.getElementById("scrubRange").value = clamped;
+      updateScrubPreview(clamped);
+    }
+    function confirmScrub() {
+      closeScrubber();
+      turnToPageAnimated(scrubPendingPage, true);
+    }
+
+    window.addEventListener("keydown", (ev) => {
+      if (!document.getElementById("drawerOverlay").classList.contains("hidden")) return;
+      if (!document.getElementById("scrubberOverlay").classList.contains("hidden")) return;
+      if (ev.key === "ArrowRight") animateTurn(1);
+      if (ev.key === "ArrowLeft") animateTurn(-1);
+    });
+
+    /* Two-Stage Instant Boot: ~9KB Lite First Paint + On-Demand Single Page + Silent Full Cache */
+    const loadingPages = new Set();
+    let fullFetching = false;
+
+    function ensureEntryFull(pageNum) {
+      if (!DATA || loadingPages.has(pageNum)) return;
+      loadingPages.add(pageNum);
+      fetch(`/api/storyteller/encyclopedia?page=${pageNum}&token=${encodeURIComponent(TOKEN)}`, { cache: "no-store" })
+        .then(r => r.json())
+        .then(res => {
+          if (res && res.ok && res.entry) {
+            DATA.entries[pageNum - 2] = res.entry;
+            if (currentPage === pageNum && !isAnimating) {
+              activeInner.innerHTML = buildPageHtml(pageNum);
+            }
+          }
+        })
+        .catch(() => {})
+        .finally(() => loadingPages.delete(pageNum));
+    }
+
+    function hydrateFullInBackground(ver) {
+      if (fullFetching) return;
+      fullFetching = true;
+      fetch(`/api/storyteller/encyclopedia?token=${encodeURIComponent(TOKEN)}`, { cache: "no-store" })
+        .then(r => r.json())
+        .then(full => {
+          if (full && full.ok && Array.isArray(full.entries)) {
+            full.version = ver || "";
+            DATA = full;
+            try { localStorage.setItem(DATA_CACHE_KEY, JSON.stringify(full)); } catch (_) {}
+            if (currentPage >= 2 && !isAnimating) {
+              activeInner.innerHTML = buildPageHtml(currentPage);
+            }
+          }
+        })
+        .catch(() => {});
+    }
+
+    function bootWithData(data) {
+      DATA = data;
+      // Merge cached full entries immediately if version matches (0-RTT full book!)
+      if (data.lite) {
+        try {
+          const cached = JSON.parse(localStorage.getItem(DATA_CACHE_KEY) || "null");
+          if (cached && cached.ok && cached.version === data.version && Array.isArray(cached.entries)) {
+            DATA = cached;
+          }
+        } catch (_) {}
+      }
+      const initPage = Number(params.get("page") || "1");
+      renderImmediate(isNaN(initPage) ? 1 : initPage);
+      if (DATA.lite) {
+        setTimeout(() => hydrateFullInBackground(DATA.version), 400);
+      }
+    }
+
+    if (window.__INLINE_DATA__ && window.__INLINE_DATA__.ok) {
+      bootWithData(window.__INLINE_DATA__);
+    } else {
+      try {
+        const cached = JSON.parse(localStorage.getItem(DATA_CACHE_KEY) || "null");
+        if (cached && cached.ok) bootWithData(cached);
+      } catch (_) {}
+      hydrateFullInBackground("");
+    }
+
+    /* Non-blocking Telegram WebApp SDK load (never blocks first paint!) */
+    window.addEventListener("load", () => {
+      const s = document.createElement("script");
+      s.src = "https://telegram.org/js/telegram-web-app.js";
+      s.async = true;
+      s.onload = () => {
+        try { window.Telegram?.WebApp?.ready(); window.Telegram?.WebApp?.expand(); } catch (_) {}
+      };
+      document.body.appendChild(s);
+    });
+  </script>
+</body>
+</html>
