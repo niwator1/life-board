@@ -1,0 +1,344 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-title" content="一键领外卖券" />
+  <title>外卖一键领券 · 20元出头护栏</title>
+  <style>
+    :root {
+      --bg: #f6f7fb;
+      --card: #ffffff;
+      --text: #181c25;
+      --sub: #5f687a;
+      --line: #e9ecf3;
+      --accent: #ff6b00;
+      --mt: #ffc300;
+      --mt-text: #1a1a1a;
+      --tb: #ff5000;
+      --jd: #e1251b;
+      --ok: #16a34a;
+      --radius: 16px;
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    body {
+      margin: 0;
+      padding: 16px 14px 40px;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Helvetica Neue", sans-serif;
+      line-height: 1.5;
+      max-width: 520px;
+      margin-left: auto;
+      margin-right: auto;
+    }
+    .hero {
+      background: linear-gradient(135deg, #1f2937 0%, #111827 100%);
+      color: #fff;
+      border-radius: var(--radius);
+      padding: 18px 16px;
+      margin-bottom: 14px;
+      box-shadow: 0 8px 20px rgba(17, 24, 39, 0.14);
+    }
+    .hero-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 6px;
+    }
+    .badge {
+      display: inline-block;
+      background: rgba(255, 195, 0, 0.18);
+      color: #ffd43b;
+      font-size: 12px;
+      font-weight: 600;
+      padding: 3px 10px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 212, 59, 0.35);
+    }
+    .hero h1 {
+      margin: 4px 0 6px;
+      font-size: 20px;
+      font-weight: 700;
+      letter-spacing: -0.2px;
+    }
+    .hero p {
+      margin: 0;
+      font-size: 13px;
+      color: #d1d5db;
+    }
+    .steps-bar {
+      display: flex;
+      gap: 6px;
+      margin-top: 12px;
+      flex-wrap: wrap;
+    }
+    .step-pill {
+      font-size: 11px;
+      background: rgba(255,255,255,0.1);
+      color: #f3f4f6;
+      padding: 4px 9px;
+      border-radius: 8px;
+    }
+    .card {
+      background: var(--card);
+      border-radius: var(--radius);
+      padding: 15px;
+      margin-bottom: 12px;
+      border: 1px solid var(--line);
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.03);
+    }
+    .card-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 10px;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 16px;
+      font-weight: 700;
+    }
+    .dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      display: inline-block;
+    }
+    .tag {
+      font-size: 11px;
+      color: var(--sub);
+      background: #f1f5f9;
+      padding: 2px 8px;
+      border-radius: 6px;
+      font-weight: 600;
+    }
+    .btn-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+    .btn-row.single {
+      grid-template-columns: 1fr;
+    }
+    button.action {
+      border: none;
+      border-radius: 12px;
+      padding: 11px 10px;
+      font-size: 13.5px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 0.08s ease, opacity 0.15s ease;
+      text-align: center;
+    }
+    button.action:active {
+      transform: scale(0.97);
+      opacity: 0.88;
+    }
+    .btn-mt { background: var(--mt); color: var(--mt-text); }
+    .btn-mt-sub { background: #fff8db; color: #7c5800; border: 1px solid #ffe066 !important; }
+    .btn-tb { background: var(--tb); color: #fff; }
+    .btn-tb-sub { background: #fff1eb; color: #c2410c; border: 1px solid #fed7aa !important; }
+    .btn-jd { background: var(--jd); color: #fff; }
+    .btn-dark { background: #1f2937; color: #fff; }
+    .tip {
+      font-size: 12.5px;
+      color: var(--sub);
+      margin: 0;
+      background: #f8fafc;
+      padding: 9px 11px;
+      border-radius: 10px;
+    }
+    .tip b { color: var(--text); }
+    .ios-step {
+      font-size: 13px;
+      color: #334155;
+      padding: 8px 0;
+      border-bottom: 1px dashed var(--line);
+    }
+    .ios-step:last-of-type { border-bottom: none; }
+    .ios-num {
+      display: inline-block;
+      width: 20px;
+      height: 20px;
+      line-height: 20px;
+      text-align: center;
+      border-radius: 6px;
+      background: #1f2937;
+      color: #fff;
+      font-size: 12px;
+      font-weight: 700;
+      margin-right: 6px;
+    }
+    .url-box {
+      font-size: 12px;
+      color: #475569;
+      background: #f1f5f9;
+      padding: 8px 10px;
+      border-radius: 8px;
+      word-break: break-all;
+      margin: 8px 0 10px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    }
+    .footer-note {
+      text-align: center;
+      font-size: 12px;
+      color: #94a3b8;
+      margin-top: 16px;
+    }
+    #toast {
+      position: fixed;
+      left: 50%;
+      bottom: 28px;
+      transform: translateX(-50%) translateY(20px);
+      background: rgba(17, 24, 39, 0.94);
+      color: #fff;
+      padding: 10px 16px;
+      border-radius: 12px;
+      font-size: 13px;
+      font-weight: 600;
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.2s ease;
+      z-index: 999;
+      max-width: 88vw;
+      text-align: center;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.2);
+    }
+    #toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+  </style>
+</head>
+<body>
+
+  <div class="hero">
+    <div class="hero-top">
+      <span class="badge">单餐实付护栏：20 元出头</span>
+      <span style="font-size:12px;color:#9ca3af;">官方通道 · 零黑号</span>
+    </div>
+    <h1>外卖一键领券快捷台</h1>
+    <p>点一下自动复制口令并唤起 App，去顶部搜索框粘贴即可免费领大额神券。</p>
+    <div class="steps-bar">
+      <span class="step-pill">1 领平台神券</span>
+      <span class="step-pill">2 进店领店铺券</span>
+      <span class="step-pill">3 叠学生/支付立减</span>
+    </div>
+  </div>
+
+  <!-- 美团 -->
+  <div class="card">
+    <div class="card-head">
+      <div class="brand"><span class="dot" style="background:#ffc300;"></span>美团外卖</div>
+      <span class="tag">主力推荐</span>
+    </div>
+    <div class="btn-row">
+      <button class="action btn-mt" onclick="copyAndOpen('333777', 'imeituan://', '美团')">复制 333777 跳美团</button>
+      <button class="action btn-mt-sub" onclick="copyAndOpen('996996', 'imeituan://', '美团')">复制 996996 通用券</button>
+    </div>
+    <p class="tip">
+      <b>省钱绝招：</b>在美团直接呼出官方 AI<b>「美团小美」</b>，说「帮找 20 元出头满减最划算的健康餐」；同时搜<b>「美团校园」</b>叠大学生专属满减。
+    </p>
+  </div>
+
+  <!-- 淘宝闪购 / 饿了么 -->
+  <div class="card">
+    <div class="card-head">
+      <div class="brand"><span class="dot" style="background:#ff5000;"></span>淘宝闪购 / 饿了么</div>
+      <span class="tag">叠学生包</span>
+    </div>
+    <div class="btn-row">
+      <button class="action btn-tb" onclick="copyAndOpen('993232', 'taobao://', '淘宝')">复制 993232 跳淘宝</button>
+      <button class="action btn-tb-sub" onclick="copyAndOpen('958895', 'taobao://', '淘宝')">复制 958895 叠加券</button>
+    </div>
+    <p class="tip">
+      <b>学生福利：</b>支付宝或淘宝搜<b>「学生认证」</b>完成高校认证，可领学生专属大额神券包与免配送费券，下单顺手抵淘金币。
+    </p>
+  </div>
+
+  <!-- 京东外卖 -->
+  <div class="card">
+    <div class="card-head">
+      <div class="brand"><span class="dot" style="background:#e1251b;"></span>京东外卖（秒送）</div>
+      <span class="tag">百亿餐补</span>
+    </div>
+    <div class="btn-row single">
+      <button class="action btn-jd" onclick="copyAndOpen('学生1234', 'openapp.jdmobile://', '京东')">复制「学生1234」跳京东领餐补</button>
+    </div>
+    <p class="tip">
+      <b>大额餐补：</b>完成校园认证后进「京东秒送」，常有 <b>25 减 13</b>、<b>40 减 20</b> 百亿餐补券，非常适合压低单餐实付价。
+    </p>
+  </div>
+
+  <!-- iPhone 快捷指令自动化配置 -->
+  <div class="card">
+    <div class="card-head">
+      <div class="brand"><span class="dot" style="background:#16a34a;"></span>iPhone 打开外卖自动弹本页</div>
+      <span class="tag">30 秒配好</span>
+    </div>
+    <div class="url-box" id="pageUrl">https://niwator1.github.io/life-board/coupons.html</div>
+    <div class="btn-row single">
+      <button class="action btn-dark" onclick="copyOnly('https://niwator1.github.io/life-board/coupons.html', '已复制本页链接！去快捷指令粘贴即可')">一键复制本页链接</button>
+    </div>
+    <div class="ios-step"><span class="ios-num">1</span>打开 iPhone「快捷指令」→ 点底部<b>「自动化」</b>→ 右上角 <b>+</b></div>
+    <div class="ios-step"><span class="ios-num">2</span>选<b>「App」</b>→ 勾选美团、饿了么、淘宝、京东 → 选<b>「已打开」</b>和<b>「立即运行」</b></div>
+    <div class="ios-step"><span class="ios-num">3</span>添加操作<b>「打开 URL」</b>→ 粘贴刚复制的链接 → 完成！也可以直接点 Safari 底部分享选<b>「添加到主屏幕」</b>。</div>
+  </div>
+
+  <div class="footer-note">
+    生活助理专属定制 · 零第三方登录零黑号风险 · 更新于 2027-01-01
+  </div>
+
+  <div id="toast"></div>
+
+  <script>
+    let toastTimer = null;
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.remove('show'), 2600);
+    }
+
+    function fallbackCopy(text) {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.focus();
+      ta.select();
+      try { document.execCommand('copy'); } catch (e) {}
+      document.body.removeChild(ta);
+    }
+
+    function copyText(text) {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        return navigator.clipboard.writeText(text).catch(() => fallbackCopy(text));
+      }
+      fallbackCopy(text);
+      return Promise.resolve();
+    }
+
+    function copyOnly(text, msg) {
+      copyText(text).then(() => showToast(msg));
+    }
+
+    function copyAndOpen(code, scheme, appName) {
+      copyText(code).then(() => {
+        showToast('已复制口令「' + code + '」，正在打开' + appName + '，去顶部搜索框粘贴即可');
+        setTimeout(() => {
+          window.location.href = scheme;
+        }, 380);
+      });
+    }
+  </script>
+</body>
+</html>
