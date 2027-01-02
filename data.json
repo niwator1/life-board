@@ -1,6 +1,6 @@
 {
   "version": 4,
-  "generatedAt": "2027-01-02 10:02:29",
+  "generatedAt": "2027-01-02 12:40:34",
   "syncUrl": "https://ntfy.sh/life-sync-019b8c7c9679a133b9b7005f",
   "serverState": {
     "doneMap": {
@@ -9,8 +9,8 @@
       "todo-parcel-20261215-houde": true
     },
     "customTodos": [],
-    "updatedAt": "2027-01-02 10:02:29",
-    "lastMsgTs": 1798855349
+    "updatedAt": "2027-01-02 12:40:34",
+    "lastMsgTs": 1798864834
   },
   "today": "2027-01-02",
   "tomorrow": "2027-01-03",
